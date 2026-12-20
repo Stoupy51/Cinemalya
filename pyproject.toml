@@ -3,7 +3,7 @@ name = "cinemalya"
 version = "1.0.0"
 requires-python = ">=3.14"
 dependencies = [
-	"stewbeet>=3.13.0",
+	"stewbeet>=3.20.1",
 ]
 
 # This project is a datapack, not a Python package: uv only has to manage its dependencies.
