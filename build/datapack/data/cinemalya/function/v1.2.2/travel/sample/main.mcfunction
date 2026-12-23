@@ -34,6 +34,7 @@ scoreboard players operation #step cinemalya.data *= #1000000 cinemalya.data
 scoreboard players operation #step cinemalya.data /= #samples cinemalya.data
 execute if score #step cinemalya.data matches ..1000 run scoreboard players set #step cinemalya.data 1000
 execute store result storage cinemalya:work control.step double 0.000001 run scoreboard players get #step cinemalya.data
+execute store result score #sample_step cinemalya.data run data get storage cinemalya:work control.step 1000
 data modify storage cinemalya:work rot_control.step set from storage cinemalya:work control.step
 
 execute if score #curve cinemalya.data matches 0 run function cinemalya:v1.2.2/travel/sample/bezier

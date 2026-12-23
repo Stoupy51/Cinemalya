@@ -44,6 +44,7 @@ scoreboard players operation #step {ns}.data *= #1000000 {ns}.data
 scoreboard players operation #step {ns}.data /= #samples {ns}.data
 execute if score #step {ns}.data matches ..{MIN_SAMPLING_STEP} run scoreboard players set #step {ns}.data {MIN_SAMPLING_STEP}
 execute store result storage {ns}:work control.step double 0.000001 run scoreboard players get #step {ns}.data
+execute store result score #sample_step {ns}.data run data get storage {ns}:work control.step 1000
 data modify storage {ns}:work rot_control.step set from storage {ns}:work control.step
 
 execute if score #curve {ns}.data matches 0 run function {ns}:v{version}/travel/sample/bezier
@@ -146,16 +147,18 @@ function {ns}:v{version}/travel/sample/root_descend
 	write_versioned_function("travel/sample/next_bound", f"""
 #> next_bound
 #
-# @output score		#next {ns}.data : the sample standing for waypoint #k, splitting the samples evenly between segments
+# @input score		#sample_step {ns}.data : the sampling step as Bookshelf reads it, in thousandths of a segment
+# @output score		#next {ns}.data : the sample nearest to waypoint #k on the curve, the last one for the destination
 #
 
 scoreboard players add #k {ns}.data 1
 scoreboard players operation #next {ns}.data = #k {ns}.data
-scoreboard players operation #next {ns}.data *= #last {ns}.data
-scoreboard players operation #n {ns}.data = #segments {ns}.data
+scoreboard players operation #next {ns}.data *= #1000 {ns}.data
+scoreboard players operation #n {ns}.data = #sample_step {ns}.data
 scoreboard players operation #n {ns}.data /= #2 {ns}.data
 scoreboard players operation #next {ns}.data += #n {ns}.data
-scoreboard players operation #next {ns}.data /= #segments {ns}.data
+scoreboard players operation #next {ns}.data /= #sample_step {ns}.data
+execute if score #k {ns}.data = #segments {ns}.data run scoreboard players operation #next {ns}.data = #last {ns}.data
 """)
 
 	write_versioned_function("travel/sample/bound", f"""
@@ -169,6 +172,7 @@ function {ns}:v{version}/travel/sample/count_shared with storage {ns}:work sel
 data modify storage {ns}:work bounds append value 0
 execute store result storage {ns}:work bounds[-1] int 1 run scoreboard players get #length {ns}.data
 scoreboard players operation #bound_length {ns}.data = #length {ns}.data
+execute if score #k {ns}.data = #segments {ns}.data run return 0
 function {ns}:v{version}/travel/sample/next_bound
 execute if score #next {ns}.data <= #i {ns}.data run function {ns}:v{version}/travel/sample/bound
 """)
