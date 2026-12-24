@@ -57,8 +57,3 @@ execute if score #duration cinemalya.data matches 36001.. run scoreboard players
 execute if score #smoothing cinemalya.data matches ..0 run scoreboard players set #smoothing cinemalya.data 1
 execute if score #smoothing cinemalya.data matches 101.. run scoreboard players set #smoothing cinemalya.data 100
 
-## A long travel buys its length with softer steps rather than with a frame list nothing can hold
-scoreboard players operation #frames cinemalya.data = #duration cinemalya.data
-scoreboard players operation #frames cinemalya.data /= #smoothing cinemalya.data
-execute if score #frames cinemalya.data matches 601.. run function cinemalya:v1.2.2/travel/raise_smoothing
-

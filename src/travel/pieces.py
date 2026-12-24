@@ -1,7 +1,7 @@
 # Imports
 from stewbeet import write_versioned_function
 
-from ..limits import LAUNCH_BUDGET, MAX_DURATION
+from ..limits import MAX_DURATION
 
 
 def write_pieces(ns: str, version: str) -> None:
@@ -13,17 +13,11 @@ def write_pieces(ns: str, version: str) -> None:
 # @output score		#pieces {ns}.data : how many pieces the path is cut into
 #
 
-scoreboard players set #pieces {ns}.data 1
+# A teleport to the first waypoint cuts nothing
 data modify storage {ns}:work scan set from storage {ns}:work args.waypoints
 data remove storage {ns}:work scan[0]
-function {ns}:v{version}/travel/pieces/count_next
-""")
-
-	write_versioned_function("travel/pieces/count_next", f"""
-execute unless data storage {ns}:work scan[0] run return 0
-execute if data storage {ns}:work scan[0].tp run scoreboard players add #pieces {ns}.data 1
-data remove storage {ns}:work scan[0]
-function {ns}:v{version}/travel/pieces/count_next
+execute store result score #pieces {ns}.data run execute if data storage {ns}:work scan[].tp
+scoreboard players add #pieces {ns}.data 1
 """)
 
 	write_versioned_function("travel/pieces/main", f"""
@@ -47,10 +41,6 @@ scoreboard players operation #total_duration {ns}.data = #duration {ns}.data
 scoreboard players operation #total_segments {ns}.data = #count {ns}.data
 scoreboard players operation #total_segments {ns}.data -= #pieces {ns}.data
 execute if score #total_segments {ns}.data matches ..0 run scoreboard players set #total_segments {ns}.data 1
-
-# Every piece builds under its own share of what one launch may spend
-scoreboard players set #launch_budget {ns}.data {LAUNCH_BUDGET}
-scoreboard players operation #launch_budget {ns}.data /= #pieces {ns}.data
 
 function {ns}:v{version}/travel/pieces/next
 data modify storage {ns}:work frames set from storage {ns}:work acc

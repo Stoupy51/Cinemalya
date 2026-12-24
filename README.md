@@ -195,7 +195,7 @@ Every argument that ends up bounding a loop is clamped at launch, so a typo cost
 | `tags`                  | `32`             | The extras are dropped                                |
 | Frames emitted          | `600`            | The smoothing rises so the path keeps its full length |
 
-A travel asking for more frames than the budget gets a softer `smoothing` instead of a shortened path, so `duration:36000` still lands where you told it to. The cap keeps a launch under the `max_command_sequence_length` default of 65536 commands, past which Minecraft drops the rest of it and no camera appears.
+A travel asking for more frames than the budget gets a softer `smoothing` instead of a shortened path, so `duration:36000` still lands where you told it to. The cap keeps a launch under the `max_command_sequence_length` default of 65536 commands, past which Minecraft drops the rest of it and no camera appears. At 600 frames this leaves room for a curve through about 60 waypoints. With more of them, the camera flies straight from each waypoint to the next.
 
 <br>
 

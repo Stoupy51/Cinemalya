@@ -8,9 +8,9 @@
 #
 
 data modify storage cinemalya:work control.points append from storage cinemalya:work args.waypoints[0].pos
-data modify storage cinemalya:work rot_control.points append from storage cinemalya:work args.waypoints[0].rot
-scoreboard players set #w cinemalya.data 0
-function cinemalya:v1.2.2/travel/control/collect_loop
+data modify storage cinemalya:work control.points append from storage cinemalya:work args.waypoints[].pos
 data modify storage cinemalya:work control.points append from storage cinemalya:work args.waypoints[-1].pos
+data modify storage cinemalya:work rot_control.points append from storage cinemalya:work args.waypoints[0].rot
+data modify storage cinemalya:work rot_control.points append from storage cinemalya:work args.waypoints[].rot
 data modify storage cinemalya:work rot_control.points append from storage cinemalya:work args.waypoints[-1].rot
 

@@ -23,7 +23,7 @@ scoreboard players set #pieces cinemalya.data 1
 execute if data storage cinemalya:work args.waypoints[{tp:true}] run function cinemalya:v1.2.2/travel/pieces/count
 execute if score #pieces cinemalya.data matches 9.. run return run tellraw @s[type=player] {text:"Cinemalya: a path takes at most 8 pieces, which is 7 teleports",color:"red"}
 function cinemalya:v1.2.2/travel/waypoints/normalize
-scoreboard players set #launch_budget cinemalya.data 60000
+function cinemalya:v1.2.2/travel/budget
 scoreboard players set #frame_offset cinemalya.data 0
 scoreboard players set #first_at cinemalya.data 1
 scoreboard players set #hold_total cinemalya.data 0

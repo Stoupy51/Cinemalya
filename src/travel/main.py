@@ -2,6 +2,9 @@
 from stewbeet import Mem, write_versioned_function
 
 from ..limits import (
+	CURVE_COST,
+	EASE_COST,
+	FRAME_COST,
 	LAUNCH_BUDGET,
 	MAX_DURATION,
 	MAX_FRAMES,
@@ -9,6 +12,8 @@ from ..limits import (
 	MAX_SMOOTHING,
 	MAX_TAGS,
 	MAX_WAYPOINTS,
+	SAMPLE_COST,
+	WAYPOINT_COST,
 )
 from .control import write_control
 from .frames import write_frames
@@ -147,25 +152,6 @@ execute if score #duration {ns}.data matches ..0 run scoreboard players set #dur
 execute if score #duration {ns}.data matches {MAX_DURATION + 1}.. run scoreboard players set #duration {ns}.data {MAX_DURATION}
 execute if score #smoothing {ns}.data matches ..0 run scoreboard players set #smoothing {ns}.data 1
 execute if score #smoothing {ns}.data matches {MAX_SMOOTHING + 1}.. run scoreboard players set #smoothing {ns}.data {MAX_SMOOTHING}
-
-## A long travel buys its length with softer steps rather than with a frame list nothing can hold
-scoreboard players operation #frames {ns}.data = #duration {ns}.data
-scoreboard players operation #frames {ns}.data /= #smoothing {ns}.data
-execute if score #frames {ns}.data matches {MAX_FRAMES + 1}.. run function {ns}:v{version}/travel/raise_smoothing
-""")
-
-	write_versioned_function("travel/raise_smoothing", f"""
-#> raise_smoothing
-#
-# @input score		#duration {ns}.data
-# @output score		#smoothing {ns}.data : the smallest value keeping the travel under {MAX_FRAMES} frames
-#
-# @description		Round the division up, so the frame count lands just under the cap instead of just over it.
-#
-
-scoreboard players operation #smoothing {ns}.data = #duration {ns}.data
-scoreboard players add #smoothing {ns}.data {MAX_FRAMES - 1}
-scoreboard players operation #smoothing {ns}.data /= #{MAX_FRAMES} {ns}.data
 """)
 
 
@@ -191,7 +177,7 @@ scoreboard players set #pieces {ns}.data 1
 execute if data storage {ns}:work args.waypoints[{{tp:true}}] run function {ns}:v{version}/travel/pieces/count
 execute if score #pieces {ns}.data matches {MAX_PIECES + 1}.. run return run tellraw @s[type=player] {{text:"Cinemalya: a path takes at most {MAX_PIECES} pieces, which is {MAX_PIECES - 1} teleports",color:"red"}}
 function {ns}:v{version}/travel/waypoints/normalize
-scoreboard players set #launch_budget {ns}.data {LAUNCH_BUDGET}
+function {ns}:v{version}/travel/budget
 scoreboard players set #frame_offset {ns}.data 0
 scoreboard players set #first_at {ns}.data 1
 scoreboard players set #hold_total {ns}.data 0
@@ -206,6 +192,47 @@ execute unless score #mode {ns}.data matches 2 run function #{ns}:v1/signals/on_
 execute unless score #mode {ns}.data matches 2 run tag @s add {ns}.temp
 execute summon item_display run function {ns}:v{version}/travel/spawn
 execute unless score #mode {ns}.data matches 2 run tag @s remove {ns}.temp
+""")
+
+	write_versioned_function("travel/budget", f"""
+#> budget
+#
+# @input score		#count, #pieces, #duration, #timed_count, #timed_ticks, #ease_path {ns}.data
+# @output score		#smoothing {ns}.data : raised until the travel stays under {MAX_FRAMES} frames
+# @output score		#spare {ns}.data : the samples each piece may take on top of one per segment, negative without room for a curve
+#
+# @description		Share the commands of the launch: the waypoints and the frames come first, the curve gets the rest.
+#
+
+## Ticks the travel lasts: the segments without a duration of their own share the total, the others add theirs
+scoreboard players operation #flown {ns}.data = #count {ns}.data
+scoreboard players operation #flown {ns}.data -= #pieces {ns}.data
+scoreboard players operation #ticks {ns}.data = #flown {ns}.data
+scoreboard players operation #ticks {ns}.data -= #timed_count {ns}.data
+scoreboard players operation #ticks {ns}.data *= #duration {ns}.data
+scoreboard players operation #ticks {ns}.data /= #flown {ns}.data
+scoreboard players operation #ticks {ns}.data += #timed_ticks {ns}.data
+
+## A long travel buys its length with softer steps rather than with a frame list nothing can hold
+scoreboard players operation #n {ns}.data = #ticks {ns}.data
+scoreboard players add #n {ns}.data {MAX_FRAMES - 1}
+scoreboard players operation #n {ns}.data /= #{MAX_FRAMES} {ns}.data
+scoreboard players operation #smoothing {ns}.data > #n {ns}.data
+
+## Samples the commands left can pay for
+scoreboard players set #spare {ns}.data {LAUNCH_BUDGET}
+scoreboard players operation #n {ns}.data = #count {ns}.data
+scoreboard players operation #n {ns}.data *= #{WAYPOINT_COST + CURVE_COST} {ns}.data
+scoreboard players operation #spare {ns}.data -= #n {ns}.data
+scoreboard players set #frame_cost {ns}.data {FRAME_COST}
+execute unless score #ease_path {ns}.data matches 0 run scoreboard players set #frame_cost {ns}.data {FRAME_COST + EASE_COST}
+execute if data storage {ns}:work args.waypoints[].ease run scoreboard players set #frame_cost {ns}.data {FRAME_COST + EASE_COST}
+scoreboard players operation #n {ns}.data = #ticks {ns}.data
+scoreboard players operation #n {ns}.data /= #smoothing {ns}.data
+scoreboard players operation #n {ns}.data *= #frame_cost {ns}.data
+scoreboard players operation #spare {ns}.data -= #n {ns}.data
+scoreboard players operation #spare {ns}.data /= #{SAMPLE_COST} {ns}.data
+scoreboard players operation #spare {ns}.data /= #pieces {ns}.data
 """)
 
 	write_versioned_function("travel/spawn", f"""

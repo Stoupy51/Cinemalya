@@ -21,6 +21,9 @@ execute unless score #mode cinemalya.data matches 2 run data modify storage cine
 execute if data storage cinemalya:work args.waypoints[0].rot run data modify storage cinemalya:work last_rot set from storage cinemalya:work args.waypoints[0].rot
 execute store result score #last_yaw cinemalya.data run data get storage cinemalya:work last_rot[0] 1000
 
+data remove storage cinemalya:work ahead
+scoreboard players set #timed_count cinemalya.data 0
+scoreboard players set #timed_ticks cinemalya.data 0
 scoreboard players set #w cinemalya.data 0
 function cinemalya:v1.2.2/travel/waypoints/normalize_loop
 

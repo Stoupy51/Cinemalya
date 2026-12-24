@@ -26,6 +26,5 @@ scoreboard players operation #s cinemalya.data += #l0 cinemalya.data
 execute if score #to_length cinemalya.data < #s cinemalya.data if data storage cinemalya:work lengths[2] run function cinemalya:v1.2.2/travel/frames/walk
 function cinemalya:v1.2.2/travel/frames/land
 
-scoreboard players remove #budget cinemalya.data 1
-execute if score #budget cinemalya.data matches 1.. run function cinemalya:v1.2.2/travel/frames/frame
+function cinemalya:v1.2.2/travel/frames/frame
 

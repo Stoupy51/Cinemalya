@@ -28,17 +28,18 @@ LAUNCH_BUDGET: int = 60000
 Past that limit Minecraft drops the rest of the launch silently, so no camera ever appears.
 """
 
+FRAME_COST: int = 47
+""" Commands one frame costs to time and interpolate. """
+
+EASE_COST: int = 9
+""" Commands an easing adds to each frame. """
+
+WAYPOINT_COST: int = 225
+""" Commands one waypoint costs in its longest form, when the camera flies straight to it. """
+
+CURVE_COST: int = 201
+""" Commands Bookshelf spends on the curve arriving at one waypoint, with a single sample. """
+
 SAMPLE_COST: int = 165
-""" Commands one sample costs: Bookshelf's position and rotation samplers, the arc length, the walk over it. """
-
-FRAME_COST: int = 48
-""" Commands one frame costs to time, ease and interpolate. """
-
-WAYPOINT_COST: int = 200
-""" Commands one waypoint costs before sampling, plus Bookshelf's setup of its segment. """
-
-MIN_SAMPLING_STEP: int = 1000
-""" Sampling step handed to Bookshelf, in millionths. It reads the step back as `step * 1000` truncated to an int,
-so anything below a thousandth arrives as a step of zero and its sampler recurses until the server dies.
-"""
+""" Commands each further sample costs: Bookshelf's position and rotation samplers, the arc length, the walk over it. """
 

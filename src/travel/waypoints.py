@@ -69,12 +69,11 @@ kill @s
 #
 # @description		Run the caller's coordinate string through `execute positioned` from a marker standing
 #					where the caller was, so `~`, `^` and plain numbers all mean exactly what they would
-#					in the original command. Waypoints written that way are rare, so the marker is paid
-#					for here rather than once per launch.
+#					in the original command. The line of sight is only read for the first waypoint written that way.
 #
 
 $data modify storage {ns}:work one_at.at set from storage {ns}:work args.waypoints[$(i)].at
-function {ns}:v{version}/travel/waypoints/look_ahead
+execute unless data storage {ns}:work ahead run function {ns}:v{version}/travel/waypoints/look_ahead
 execute summon marker run function {ns}:v{version}/travel/waypoints/resolve_at_anchor
 $data modify storage {ns}:work args.waypoints[$(i)].pos set from storage {ns}:work resolved
 """)
@@ -247,6 +246,9 @@ execute unless score #mode {ns}.data matches 2 run data modify storage {ns}:work
 execute if data storage {ns}:work args.waypoints[0].rot run data modify storage {ns}:work last_rot set from storage {ns}:work args.waypoints[0].rot
 execute store result score #last_yaw {ns}.data run data get storage {ns}:work last_rot[0] 1000
 
+data remove storage {ns}:work ahead
+scoreboard players set #timed_count {ns}.data 0
+scoreboard players set #timed_ticks {ns}.data 0
 scoreboard players set #w {ns}.data 0
 function {ns}:v{version}/travel/waypoints/normalize_loop
 """)
@@ -305,6 +307,7 @@ $execute store result storage {ns}:work args.waypoints[$(i)].pos[1] double 0.001
 #> clamp_duration
 #
 # @input macro		i : int - index of the waypoint whose duration to bound
+# @output score		#timed_count, #timed_ticks {ns}.data : one more timed segment, and its ticks
 #
 # @description		A waypoint duration drives its own segment's frames, so it gets the same bounds as the travel total.
 #
@@ -313,6 +316,12 @@ $execute store result score #wp_duration {ns}.data run data get storage {ns}:wor
 execute if score #wp_duration {ns}.data matches ..0 run scoreboard players set #wp_duration {ns}.data 1
 execute if score #wp_duration {ns}.data matches {MAX_DURATION + 1}.. run scoreboard players set #wp_duration {ns}.data {MAX_DURATION}
 $execute store result storage {ns}:work args.waypoints[$(i)].duration int 1 run scoreboard players get #wp_duration {ns}.data
+
+# Nothing flies to the first waypoint, nor to one reached by teleport
+$execute if data storage {ns}:work args.waypoints[$(i)].tp run return 0
+execute if score #w {ns}.data matches 0 run return 0
+scoreboard players add #timed_count {ns}.data 1
+scoreboard players operation #timed_ticks {ns}.data += #wp_duration {ns}.data
 """)
 
 	write_versioned_function("travel/waypoints/expand", f"""
@@ -321,16 +330,13 @@ $execute store result storage {ns}:work args.waypoints[$(i)].duration int 1 run 
 # @input macro		i : int - index of the waypoint to expand
 #
 # @description		Unpack the flat `args` form of a waypoint into `pos`, `rot` and `duration`.
-#					Everything goes through a score, so writing plain integers works as well as decimals.
+#					Each number is read then stored in the type its place needs, so plain integers work as well as decimals.
 #
 
 $data modify storage {ns}:work args.waypoints[$(i)].pos set value [0.0d,0.0d,0.0d]
-$execute store result score #n {ns}.data run data get storage {ns}:work args.waypoints[$(i)].args[0] 1000
-$execute store result storage {ns}:work args.waypoints[$(i)].pos[0] double 0.001 run scoreboard players get #n {ns}.data
-$execute store result score #n {ns}.data run data get storage {ns}:work args.waypoints[$(i)].args[1] 1000
-$execute store result storage {ns}:work args.waypoints[$(i)].pos[1] double 0.001 run scoreboard players get #n {ns}.data
-$execute store result score #n {ns}.data run data get storage {ns}:work args.waypoints[$(i)].args[2] 1000
-$execute store result storage {ns}:work args.waypoints[$(i)].pos[2] double 0.001 run scoreboard players get #n {ns}.data
+$execute store result storage {ns}:work args.waypoints[$(i)].pos[0] double 0.001 run data get storage {ns}:work args.waypoints[$(i)].args[0] 1000
+$execute store result storage {ns}:work args.waypoints[$(i)].pos[1] double 0.001 run data get storage {ns}:work args.waypoints[$(i)].args[1] 1000
+$execute store result storage {ns}:work args.waypoints[$(i)].pos[2] double 0.001 run data get storage {ns}:work args.waypoints[$(i)].args[2] 1000
 
 # The rotation and the duration are optional tail elements, so a three element form still inherits them
 $execute if data storage {ns}:work args.waypoints[$(i)].args[4] run function {ns}:v{version}/travel/waypoints/expand_rot with storage {ns}:work sel
@@ -344,9 +350,7 @@ $execute if data storage {ns}:work args.waypoints[$(i)].args[5] store result sto
 #
 
 $data modify storage {ns}:work args.waypoints[$(i)].rot set value [0.0f,0.0f]
-$execute store result score #n {ns}.data run data get storage {ns}:work args.waypoints[$(i)].args[3] 1000
-$execute store result storage {ns}:work args.waypoints[$(i)].rot[0] float 0.001 run scoreboard players get #n {ns}.data
-$execute store result score #n {ns}.data run data get storage {ns}:work args.waypoints[$(i)].args[4] 1000
-$execute store result storage {ns}:work args.waypoints[$(i)].rot[1] float 0.001 run scoreboard players get #n {ns}.data
+$execute store result storage {ns}:work args.waypoints[$(i)].rot[0] float 0.001 run data get storage {ns}:work args.waypoints[$(i)].args[3] 1000
+$execute store result storage {ns}:work args.waypoints[$(i)].rot[1] float 0.001 run data get storage {ns}:work args.waypoints[$(i)].args[4] 1000
 """)
 

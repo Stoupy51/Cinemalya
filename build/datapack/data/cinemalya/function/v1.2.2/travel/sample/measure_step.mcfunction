@@ -26,7 +26,7 @@ data modify storage cinemalya:work lengths append value 0
 execute store result storage cinemalya:work lengths[-1] int 1 run scoreboard players get #length cinemalya.data
 
 data remove storage cinemalya:work measure[0]
-scoreboard players add #i cinemalya.data 1
-execute if score #next cinemalya.data <= #i cinemalya.data run function cinemalya:v1.2.2/travel/sample/bound
+scoreboard players operation #sample_at cinemalya.data += #sample_step cinemalya.data
+execute if score #waypoint_at cinemalya.data <= #sample_at cinemalya.data if score #k cinemalya.data < #segments cinemalya.data run function cinemalya:v1.2.2/travel/sample/pass_waypoint
 execute if data storage cinemalya:work measure[1] run function cinemalya:v1.2.2/travel/sample/measure_step
 

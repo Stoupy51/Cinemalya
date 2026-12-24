@@ -9,9 +9,7 @@
 # @output score		#seg_span cinemalya.data : how long the segment lasts, in hundredths of a frame
 #
 
-$execute store result score #seg_span cinemalya.data run data get storage cinemalya:work args.waypoints[$(i)].duration
+$execute store result score #seg_span cinemalya.data run data get storage cinemalya:work args.waypoints[$(i)].duration 100
 execute if score #seg_span cinemalya.data matches 0 run return run function cinemalya:v1.2.2/travel/frames/shared_span
 scoreboard players operation #seg_span cinemalya.data /= #smoothing cinemalya.data
-execute if score #seg_span cinemalya.data matches ..0 run scoreboard players set #seg_span cinemalya.data 1
-scoreboard players operation #seg_span cinemalya.data *= #100 cinemalya.data
 

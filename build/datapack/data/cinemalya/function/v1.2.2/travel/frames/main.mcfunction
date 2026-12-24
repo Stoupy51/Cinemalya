@@ -45,9 +45,5 @@ execute store result score #l1 cinemalya.data run data get storage cinemalya:wor
 execute store result score #from_length cinemalya.data run data get storage cinemalya:work lengths[0]
 execute store result score #to_length cinemalya.data run data get storage cinemalya:work lengths[1]
 function cinemalya:v1.2.2/travel/frames/load_interval
-
-# Frames left to spend. Raising the smoothing keeps a normal travel well clear of it,
-# so this only ever bites on per waypoint durations, which no earlier total can bound.
-scoreboard players set #budget cinemalya.data 600
 function cinemalya:v1.2.2/travel/frames/frame
 

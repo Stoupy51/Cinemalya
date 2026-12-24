@@ -23,7 +23,8 @@ execute store result storage cinemalya:work sel.i int 1 run scoreboard players g
 function cinemalya:v1.2.2/travel/frames/read_duration with storage cinemalya:work sel
 scoreboard players operation #seg_end cinemalya.data = #seg_start cinemalya.data
 scoreboard players operation #seg_end cinemalya.data += #seg_span cinemalya.data
-function cinemalya:v1.2.2/travel/frames/segment_ease
+execute if score #seg cinemalya.data = #last_seg cinemalya.data run function cinemalya:v1.2.2/travel/frames/round_end
+function cinemalya:v1.2.2/travel/frames/segment_ease with storage cinemalya:work sel
 
 execute if score #time cinemalya.data > #seg_end cinemalya.data run function cinemalya:v1.2.2/travel/frames/next_segment
 

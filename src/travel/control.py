@@ -155,26 +155,10 @@ kill @s
 #
 
 data modify storage {ns}:work control.points append from storage {ns}:work args.waypoints[0].pos
-data modify storage {ns}:work rot_control.points append from storage {ns}:work args.waypoints[0].rot
-scoreboard players set #w {ns}.data 0
-function {ns}:v{version}/travel/control/collect_loop
+data modify storage {ns}:work control.points append from storage {ns}:work args.waypoints[].pos
 data modify storage {ns}:work control.points append from storage {ns}:work args.waypoints[-1].pos
+data modify storage {ns}:work rot_control.points append from storage {ns}:work args.waypoints[0].rot
+data modify storage {ns}:work rot_control.points append from storage {ns}:work args.waypoints[].rot
 data modify storage {ns}:work rot_control.points append from storage {ns}:work args.waypoints[-1].rot
-""")
-
-	write_versioned_function("travel/control/collect_loop", f"""
-execute if score #w {ns}.data < #count {ns}.data run function {ns}:v{version}/travel/control/collect_one
-""")
-
-	write_versioned_function("travel/control/collect_one", f"""
-execute store result storage {ns}:work sel.i int 1 run scoreboard players get #w {ns}.data
-function {ns}:v{version}/travel/control/collect with storage {ns}:work sel
-scoreboard players add #w {ns}.data 1
-function {ns}:v{version}/travel/control/collect_loop
-""")
-
-	write_versioned_function("travel/control/collect", f"""
-$data modify storage {ns}:work control.points append from storage {ns}:work args.waypoints[$(i)].pos
-$data modify storage {ns}:work rot_control.points append from storage {ns}:work args.waypoints[$(i)].rot
 """)
 

@@ -22,10 +22,6 @@ scoreboard players operation #total_segments cinemalya.data = #count cinemalya.d
 scoreboard players operation #total_segments cinemalya.data -= #pieces cinemalya.data
 execute if score #total_segments cinemalya.data matches ..0 run scoreboard players set #total_segments cinemalya.data 1
 
-# Every piece builds under its own share of what one launch may spend
-scoreboard players set #launch_budget cinemalya.data 60000
-scoreboard players operation #launch_budget cinemalya.data /= #pieces cinemalya.data
-
 function cinemalya:v1.2.2/travel/pieces/next
 data modify storage cinemalya:work frames set from storage cinemalya:work acc
 

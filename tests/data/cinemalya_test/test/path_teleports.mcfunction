@@ -35,6 +35,7 @@ execute store result score #wp cinemalya.data run data get storage cinemalya:wor
 assert score #wp cinemalya.data matches 3
 
 # Playing it fires each waypoint's function exactly once, and ends
+await score #fired cinemalya.data matches 4
 await not entity @e[type=item_display,tag=cinemalya.cinematic]
 assert score #fired cinemalya.data matches 4
 forceload remove -8 -8 120 8

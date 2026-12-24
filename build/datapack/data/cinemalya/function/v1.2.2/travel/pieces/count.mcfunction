@@ -7,8 +7,9 @@
 # @output score		#pieces cinemalya.data : how many pieces the path is cut into
 #
 
-scoreboard players set #pieces cinemalya.data 1
+# A teleport to the first waypoint cuts nothing
 data modify storage cinemalya:work scan set from storage cinemalya:work args.waypoints
 data remove storage cinemalya:work scan[0]
-function cinemalya:v1.2.2/travel/pieces/count_next
+execute store result score #pieces cinemalya.data run execute if data storage cinemalya:work scan[].tp
+scoreboard players add #pieces cinemalya.data 1
 
