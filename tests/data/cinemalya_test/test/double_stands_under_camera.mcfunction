@@ -3,10 +3,11 @@
 # @timeout 400
 await score #cinemalya.loaded load.status matches 1
 
-forceload add -8 -8 24 8
-tp @s 1.5 200 0.5 0 0
+# Teleported and launched in the same tick, in chunks no other test loads
+forceload add 2992 -8 3024 8
+tp @s 3001.5 200 0.5 0 0
 item replace entity @s weapon.mainhand with minecraft:diamond_sword
-function #cinemalya:v1/launch_path {with:{body:"mannequin",pose:"swimming",arc_height:0.0,duration:40,waypoints:[{args:[1.5,201.6,0.5,0,0]},{args:[9.5,201.6,0.5,0,0]}]}}
+function #cinemalya:v1/launch_path {with:{body:"mannequin",pose:"swimming",arc_height:0.0,duration:40,waypoints:[{args:[3001.5,201.6,0.5,0,0]},{args:[3009.5,201.6,0.5,0,0]}]}}
 
 # The mannequin has the player's hands and lies down one eye height under the camera
 await entity @e[type=mannequin,tag=cinemalya.double,tag=cinemalya.pose_swimming]
@@ -24,8 +25,8 @@ assert not entity @e[type=mannequin,tag=cinemalya.double]
 
 # A bare hand stays bare, the head the skin was read off is not left in it
 item replace entity @s weapon.mainhand with minecraft:air
-function #cinemalya:v1/launch_path {with:{body:"mannequin",duration:40,waypoints:[{args:[1.5,201.6,0.5,0,0]},{args:[9.5,201.6,0.5,0,0]}]}}
+function #cinemalya:v1/launch_path {with:{body:"mannequin",duration:40,waypoints:[{args:[3001.5,201.6,0.5,0,0]},{args:[3009.5,201.6,0.5,0,0]}]}}
 await entity @e[type=mannequin,tag=cinemalya.double]
 assert not data entity @n[type=mannequin,tag=cinemalya.double] equipment.mainhand
 await not entity @e[type=item_display,tag=cinemalya.cinematic]
-forceload remove -8 -8 24 8
+forceload remove 2992 -8 3024 8

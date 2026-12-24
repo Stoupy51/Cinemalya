@@ -3,21 +3,17 @@
 #
 # @executed	at @s
 #
-# @within	cinemalya:v1.2.2/travel/attach [ at @s ]
+# @within	cinemalya:v1.2.2/playback/at_player with entity @s item.components."minecraft:custom_data" [ at @s ]
 #
-# @description		Summon a mannequin with the player's skin, armor and hands. Its skin is read off a player head
-# 				filled by the player, since a mannequin cannot take it from a player directly.
+# @args		pose (unknown)
+#
+# @input macro		pose : string - the pose of the mannequin
+# 
+# @description		Called by the playback rather than the launch: a player teleported and launched in the same tick
+# 				stands in a chunk where no selector finds the new mannequin yet.
 #
 
-function cinemalya:v1.2.2/travel/double/summon with storage cinemalya:work double
-item replace entity @n[type=mannequin,tag=cinemalya.new] weapon.mainhand with minecraft:player_head
-item modify entity @n[type=mannequin,tag=cinemalya.new] weapon.mainhand {type:"minecraft:fill_player_head",entity:"this"}
-data modify entity @n[type=mannequin,tag=cinemalya.new] profile set from entity @n[type=mannequin,tag=cinemalya.new] equipment.mainhand.components."minecraft:profile"
-data modify entity @n[type=mannequin,tag=cinemalya.new] equipment set from entity @s equipment
-data remove entity @n[type=mannequin,tag=cinemalya.new] equipment.saddle
-data modify entity @n[type=mannequin,tag=cinemalya.new] equipment.mainhand set from entity @s SelectedItem
-execute unless data entity @s SelectedItem run data remove entity @n[type=mannequin,tag=cinemalya.new] equipment.mainhand
-scoreboard players operation @n[type=mannequin,tag=cinemalya.new] cinemalya.id = @s cinemalya.id
-tag @n[type=mannequin,tag=cinemalya.new] add cinemalya.double
-tag @n[type=mannequin,tag=cinemalya.new] remove cinemalya.new
+tag @s add cinemalya.has_double
+$summon mannequin ~ ~ ~ {Tags:["cinemalya.new","cinemalya.pose_$(pose)"],pose:"$(pose)",hide_description:1b,immovable:1b,NoGravity:1b,Invulnerable:1b,Silent:1b}
+execute as @a[tag=cinemalya.temp,limit=1] run function cinemalya:v1.2.2/travel/double/dress
 

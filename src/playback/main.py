@@ -39,6 +39,7 @@ tag @a[tag={ns}.temp,limit=1] remove {ns}.temp
 execute if entity @s[tag={ns}.ride] run return run function {ns}:v{version}/playback/hold_rider
 tp @a[distance=0,tag={ns}.temp,limit=1] @s
 execute at @s run spectate @s @a[distance=0,tag={ns}.temp,limit=1]
+execute if entity @s[tag={ns}.double,tag=!{ns}.has_double] at @s run function {ns}:v{version}/travel/double/spawn with entity @s item.components."minecraft:custom_data"
 execute if entity @s[tag={ns}.double] run function {ns}:v{version}/playback/move_double
 function {ns}:v{version}/playback/advance
 """)

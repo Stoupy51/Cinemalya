@@ -11,7 +11,7 @@
 execute unless entity @s[tag=cinemalya.keep_gamemode] run function cinemalya:v1.2.2/travel/remember_gamemode
 scoreboard players operation @p[tag=cinemalya.temp] cinemalya.id = @s cinemalya.id
 execute if score #double cinemalya.data matches 1 run tag @s add cinemalya.double
-execute if score #double cinemalya.data matches 1 as @p[tag=cinemalya.temp] at @s run function cinemalya:v1.2.2/travel/double/spawn
+execute if score #double cinemalya.data matches 1 run data modify entity @s item.components."minecraft:custom_data".pose set from storage cinemalya:work double.pose
 execute if score #protect cinemalya.data matches 1 run function cinemalya:v1.2.2/travel/protect
 execute if entity @s[tag=cinemalya.ride] run return run ride @p[tag=cinemalya.temp] mount @s
 

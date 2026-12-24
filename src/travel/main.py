@@ -294,7 +294,7 @@ data modify entity @s item.components."minecraft:custom_data".particle set from 
 execute unless entity @s[tag={ns}.keep_gamemode] run function {ns}:v{version}/travel/remember_gamemode
 scoreboard players operation @p[tag={ns}.temp] {ns}.id = @s {ns}.id
 execute if score #double {ns}.data matches 1 run tag @s add {ns}.double
-execute if score #double {ns}.data matches 1 as @p[tag={ns}.temp] at @s run function {ns}:v{version}/travel/double/spawn
+execute if score #double {ns}.data matches 1 run data modify entity @s item.components."minecraft:custom_data".pose set from storage {ns}:work double.pose
 execute if score #protect {ns}.data matches 1 run function {ns}:v{version}/travel/protect
 execute if entity @s[tag={ns}.ride] run return run ride @p[tag={ns}.temp] mount @s
 

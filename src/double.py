@@ -37,13 +37,28 @@ data modify storage {ns}:work double set value {{pose:"standing"}}
 	write_versioned_function("travel/double/spawn", f"""
 #> spawn
 #
-# @executed			as & at the player, whose id is already the cinematic's
+# @executed			as & at the cinematic entity, with the rider tagged {ns}.temp
 #
-# @description		Summon a mannequin with the player's skin, armor and hands. Its skin is read off a player head
+# @input macro		pose : string - the pose of the mannequin
+#
+# @description		Called by the playback rather than the launch: a player teleported and launched in the same tick
+#					stands in a chunk where no selector finds the new mannequin yet.
+#
+
+tag @s add {ns}.has_double
+$summon mannequin ~ ~ ~ {{Tags:["{ns}.new","{ns}.pose_$(pose)"],pose:"$(pose)",hide_description:1b,immovable:1b,NoGravity:1b,Invulnerable:1b,Silent:1b}}
+execute as @a[tag={ns}.temp,limit=1] run function {ns}:v{version}/travel/double/dress
+""")
+
+	write_versioned_function("travel/double/dress", f"""
+#> dress
+#
+# @executed			as the player & at the cinematic entity
+#
+# @description		Give the new mannequin the player's skin, armor and hands. Its skin is read off a player head
 #					filled by the player, since a mannequin cannot take it from a player directly.
 #
 
-function {ns}:v{version}/travel/double/summon with storage {ns}:work double
 item replace entity @n[type=mannequin,tag={ns}.new] weapon.mainhand with minecraft:player_head
 item modify entity @n[type=mannequin,tag={ns}.new] weapon.mainhand {{type:"minecraft:fill_player_head",entity:"this"}}
 data modify entity @n[type=mannequin,tag={ns}.new] profile set from entity @n[type=mannequin,tag={ns}.new] equipment.mainhand.components."minecraft:profile"
@@ -54,10 +69,6 @@ execute unless data entity @s SelectedItem run data remove entity @n[type=manneq
 scoreboard players operation @n[type=mannequin,tag={ns}.new] {ns}.id = @s {ns}.id
 tag @n[type=mannequin,tag={ns}.new] add {ns}.double
 tag @n[type=mannequin,tag={ns}.new] remove {ns}.new
-""")
-
-	write_versioned_function("travel/double/summon", f"""
-$summon mannequin ~ ~ ~ {{Tags:["{ns}.new","{ns}.pose_$(pose)"],pose:"$(pose)",hide_description:1b,immovable:1b,NoGravity:1b,Invulnerable:1b,Silent:1b}}
 """)
 
 	lowering: str = "".join(
