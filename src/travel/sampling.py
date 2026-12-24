@@ -35,6 +35,8 @@ scoreboard players operation #samples {ns}.data /= #{SAMPLE_COST} {ns}.data
 execute if score #samples {ns}.data > #frames {ns}.data run scoreboard players operation #samples {ns}.data = #frames {ns}.data
 execute if score #samples {ns}.data matches ..32 run scoreboard players set #samples {ns}.data 32
 execute if score #samples {ns}.data matches 400.. run scoreboard players set #samples {ns}.data 400
+# Bookshelf gives one sample per segment at the least, and next_bound finds the waypoints from the step asked for.
+execute if score #samples {ns}.data < #segments {ns}.data run scoreboard players operation #samples {ns}.data = #segments {ns}.data
 
 ## Sampling step, in millionths, spread over the whole curve
 # The floor is what keeps the sampler terminating: Bookshelf reads the step back as an int, so a smaller
