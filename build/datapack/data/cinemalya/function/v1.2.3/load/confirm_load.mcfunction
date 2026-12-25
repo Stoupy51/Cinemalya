@@ -21,7 +21,8 @@ scoreboard objectives add cinemalya.event dummy
 scoreboard objectives add cinemalya.click minecraft.used:minecraft.carrot_on_a_stick
 scoreboard objectives add cinemalya.drop minecraft.dropped:minecraft.carrot_on_a_stick
 
-# A /reload keeps the entities and their sampled paths, so only the live counter has to be rebuilt
+# A /reload keeps the entities and their sampled paths, so only the live counters have to be rebuilt
 execute store result score #entities cinemalya.data if entity @e[tag=cinemalya.cinematic]
+execute store result score #lines cinemalya.data if entity @e[tag=cinemalya.intro.display]
 execute unless score #next_id cinemalya.id matches 0.. run scoreboard players set #next_id cinemalya.id 0
 

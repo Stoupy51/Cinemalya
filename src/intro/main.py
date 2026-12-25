@@ -111,50 +111,49 @@ def write_display(ns: str, version: str) -> None:
 #
 # @executed			positioned & rotated at the establishing shot
 #
-# @input macro		title, subtitle, title_color, subtitle_color : string
+# @input macro		title, subtitle, title_color, subtitle_color, sound : string
 # @input macro		display_time : int - ticks to hold the card before fading it out
 #
-# @description		Summon the card ahead of the camera, collapsed, and schedule its whole life.
+# @description		Summon the card ahead of the camera, collapsed. Each line carries its own timing, so that
+#					intros running at the same time never touch each other's card.
 #
 
-$summon text_display ^ ^0.0 ^1.5 {{brightness:{{block:15,sky:15}},billboard:"center",text:{{"text":"$(title)","color":"$(title_color)"}},background:0,shadow:true,Tags:["{ns}.intro.title","{ns}.intro.display"],transformation:{{translation:[0.0f,2.0f,0.0f],right_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[50.0f,50.0f,1.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f]}}}}
-$summon text_display ^ ^-0.5 ^2.5 {{brightness:{{block:15,sky:15}},billboard:"center",text:{{"text":"$(subtitle)","color":"$(subtitle_color)"}},background:0,shadow:true,Tags:["{ns}.intro.subtitle","{ns}.intro.display"],transformation:{{translation:[0.0f,0.0f,0.0f],right_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.0f,0.69f,1.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f]}}}}
+$execute store success score #title {ns}.data run summon text_display ^ ^0.0 ^1.5 {{data:{{{ns}:{{display_time:$(display_time),sound:"$(sound)"}}}},brightness:{{block:15,sky:15}},billboard:"center",text:{{"text":"$(title)","color":"$(title_color)"}},background:0,shadow:true,Tags:["{ns}.intro.title","{ns}.intro.display"],transformation:{{translation:[0.0f,2.0f,0.0f],right_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[50.0f,50.0f,1.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f]}}}}
+$execute store success score #subtitle {ns}.data run summon text_display ^ ^-0.5 ^2.5 {{data:{{{ns}:{{display_time:$(display_time)}}}},brightness:{{block:15,sky:15}},billboard:"center",text:{{"text":"$(subtitle)","color":"$(subtitle_color)"}},background:0,shadow:true,Tags:["{ns}.intro.subtitle","{ns}.intro.display"],transformation:{{translation:[0.0f,0.0f,0.0f],right_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.0f,0.69f,1.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f]}}}}
 
-schedule function {ns}:v{version}/intro/fade_in 30t replace
-$schedule function {ns}:v{version}/intro/fade_out $(display_time)t replace
+scoreboard players operation #lines {ns}.data += #title {ns}.data
+scoreboard players operation #lines {ns}.data += #subtitle {ns}.data
 """)
 
-	write_versioned_function("intro/fade_in", f"""
-#> fade_in
+	write_versioned_function("intro/tick", f"""
+#> tick
 #
-# @description		Settle both lines from their collapsed transform into place, the subtitle trailing the title.
+# @executed			as & at every line of a title card
 #
-
-execute as @e[tag={ns}.intro.title] run data merge entity @s {{interpolation_duration:12,start_interpolation:0,transformation:{{scale:[1.0f,1.0f,1.0f],translation:[0.0f,0.0f,0.0f]}}}}
-execute as @e[tag={ns}.intro.subtitle] run data merge entity @s {{interpolation_duration:6,start_interpolation:20,transformation:{{scale:[1.0f,1.0f,1.0f]}}}}
-schedule function {ns}:v{version}/intro/playsound 10t replace
-""")
-
-	write_versioned_function("intro/playsound", f"""
-execute if entity @e[tag={ns}.intro.title,limit=1] run function {ns}:v{version}/intro/play with storage {ns}:work intro
-""")
-
-	write_versioned_function("intro/play", f"""
-$execute at @e[tag={ns}.intro.title,limit=1] run playsound $(sound) ambient @a
-""")
-
-	write_versioned_function("intro/fade_out", f"""
-#> fade_out
-#
-# @description		Collapse the card away, then clean up once the interpolation has finished playing.
+# @description		Play the life of one line: grow in, sound, shrink away, then go once the interpolation has finished playing.
 #
 
-execute as @e[tag={ns}.intro.display] run data merge entity @s {{text_opacity:-127b,interpolation_duration:12,start_interpolation:0,transformation:{{scale:[0.69f,0.0f,1.0f]}}}}
-schedule function {ns}:v{version}/intro/cleanup 15t replace
+# Read here, since no selector finds a line on the tick it is summoned in a chunk still loading
+execute unless score @s {ns}.frame matches 1.. store result score @s {ns}.delay run data get entity @s data.{ns}.display_time
+scoreboard players add @s {ns}.frame 1
+scoreboard players remove @s {ns}.delay 1
+
+# The subtitle trails the title
+execute if score @s {ns}.frame matches 30 if entity @s[tag={ns}.intro.title] run data merge entity @s {{interpolation_duration:12,start_interpolation:0,transformation:{{scale:[1.0f,1.0f,1.0f],translation:[0.0f,0.0f,0.0f]}}}}
+execute if score @s {ns}.frame matches 30 if entity @s[tag={ns}.intro.subtitle] run data merge entity @s {{interpolation_duration:6,start_interpolation:20,transformation:{{scale:[1.0f,1.0f,1.0f]}}}}
+execute if score @s {ns}.frame matches 40 if entity @s[tag={ns}.intro.title] run function {ns}:v{version}/intro/play with entity @s data.{ns}
+
+execute if score @s {ns}.delay matches 0 run data merge entity @s {{text_opacity:-127b,interpolation_duration:12,start_interpolation:0,transformation:{{scale:[0.69f,0.0f,1.0f]}}}}
+execute if score @s {ns}.delay matches ..-15 run function {ns}:v{version}/intro/remove_line
 """)
 
-	write_versioned_function("intro/cleanup", f"""
-kill @e[tag={ns}.intro.display]
+	write_versioned_function("intro/play", """
+$playsound $(sound) ambient @a
+""")
+
+	write_versioned_function("intro/remove_line", f"""
+scoreboard players remove #lines {ns}.data 1
+kill @s
 """)
 
 

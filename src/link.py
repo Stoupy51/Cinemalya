@@ -42,14 +42,16 @@ scoreboard objectives add {ns}.event dummy
 scoreboard objectives add {ns}.click minecraft.used:minecraft.carrot_on_a_stick
 scoreboard objectives add {ns}.drop minecraft.dropped:minecraft.carrot_on_a_stick
 
-# A /reload keeps the entities and their sampled paths, so only the live counter has to be rebuilt
+# A /reload keeps the entities and their sampled paths, so only the live counters have to be rebuilt
 execute store result score #entities {ns}.data if entity @e[tag={ns}.cinematic]
+execute store result score #lines {ns}.data if entity @e[tag={ns}.intro.display]
 execute unless score #next_id {ns}.id matches 0.. run scoreboard players set #next_id {ns}.id 0
 """)
 
 	write_tick_file(f"""
-# Cinematic playback (the score gate keeps the selector out of the tick when nothing is playing)
+# Cinematic playback (the score gates keep the selectors out of the tick when nothing is playing)
 execute if score #entities {ns}.data matches 1.. as @e[type=item_display,tag={ns}.cinematic] at @s run function {ns}:v{version}/playback/tick
+execute if score #lines {ns}.data matches 1.. as @e[type=text_display,tag={ns}.intro.display] at @s run function {ns}:v{version}/intro/tick
 execute if score #editors {ns}.data matches 1.. run function {ns}:v{version}/editor/tick
 """)
 

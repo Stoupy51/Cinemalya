@@ -121,7 +121,7 @@ Hold on an establishing shot, name the scene, place every player, fly them all i
 execute positioned 36.29 102.97 81.36 rotated 145.55 21.76 run function #cinemalya:v1/intro {with:{title:"Warden Forest",subtitle:"by Stoupy",display_time:130,duration:50}}
 ```
 
-`target_function` runs as each player and is where you teleport them to their spot; omit it and they stay put. Also takes `selector`, `sound`, `title_color`, `subtitle_color`, and every `launch` field.
+`target_function` runs as each player and is where you teleport them to their spot; omit it and they stay put. Also takes `selector`, `sound`, `title_color`, `subtitle_color`, and every `launch` field. Intros started at different times each keep their own card and sound.
 
 <a id="stop"></a>
 ### `#cinemalya:v1/stop`

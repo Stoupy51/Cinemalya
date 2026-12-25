@@ -1,10 +1,12 @@
 
 #> cinemalya:v1.2.3/intro/play
 #
-# @within	cinemalya:v1.2.3/intro/playsound with storage cinemalya:work intro
+# @executed	at @s
+#
+# @within	cinemalya:v1.2.3/intro/tick with entity @s data.cinemalya
 #
 # @args		sound (unknown)
 #
 
-$execute at @e[tag=cinemalya.intro.title,limit=1] run playsound $(sound) ambient @a
+$playsound $(sound) ambient @a
 
