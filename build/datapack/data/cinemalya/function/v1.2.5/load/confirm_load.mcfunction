@@ -19,6 +19,7 @@ scoreboard objectives add cinemalya.ground dummy
 scoreboard objectives add cinemalya.popped dummy
 scoreboard objectives add cinemalya.cut dummy
 scoreboard objectives add cinemalya.event dummy
+scoreboard objectives add cinemalya.body_height dummy
 scoreboard objectives add cinemalya.click minecraft.used:minecraft.carrot_on_a_stick
 scoreboard objectives add cinemalya.drop minecraft.dropped:minecraft.carrot_on_a_stick
 

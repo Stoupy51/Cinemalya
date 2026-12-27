@@ -1,6 +1,12 @@
 # Imports
 from stewbeet import Mem, write_versioned_function
 
+# Constants
+VOICE_GAP: int = 100
+""" Blocks between the bodies of two voice groups, and between the lowest group and the camera.
+Mumble stops a voice at 15 blocks by default and Simple Voice Chat at 48.
+"""
+
 
 def write_start(ns: str, version: str) -> None:
 	""" The intro entry point: place the players, fly them in, and show a title card while they travel. """
@@ -58,7 +64,47 @@ execute positioned ~ ~1.6 ~ run function {ns}:v{version}/intro/display with stor
 #					defaulted arguments back out of storage, where `selector` now sits at the top level.
 #
 
-$execute as $(selector) at @s run function {ns}:v{version}/intro/one_player with storage {ns}:work intro
+## Voice groups, for more players than one group holds: they are launched in a random order, so that each intro mixes them again
+execute store result score #group_size {ns}.data run data get storage {ns}:work intro.voice_groups_of
+execute store result score #groups_from {ns}.data run data get storage {ns}:work intro.voice_groups_from
+$execute store result score #players {ns}.data if entity $(selector)
+scoreboard players set #groups {ns}.data 0
+execute if score #group_size {ns}.data matches 1.. if score #players {ns}.data > #group_size {ns}.data if score #players {ns}.data >= #groups_from {ns}.data run function {ns}:v{version}/intro/count_groups
+$execute if score #groups {ns}.data matches 1.. run tag $(selector) add {ns}.intro.grouped
+execute as @a[tag={ns}.intro.grouped,sort=random] at @s run function {ns}:v{version}/intro/one_player with storage {ns}:work intro
+
+$execute if score #groups {ns}.data matches 0 as $(selector) at @s run function {ns}:v{version}/intro/one_player with storage {ns}:work intro
+""")
+
+	write_versioned_function("intro/count_groups", f"""
+#> count_groups
+#
+# @input score		#players, #group_size {ns}.data
+# @output score		#groups {ns}.data : as few groups as hold everyone, so 45 players by 12 make 4 groups, of 12, 11, 11 and 11
+# @output score		#group {ns}.data : the group the last player joined, none yet
+#
+
+scoreboard players operation #groups {ns}.data = #players {ns}.data
+scoreboard players operation #groups {ns}.data += #group_size {ns}.data
+scoreboard players remove #groups {ns}.data 1
+scoreboard players operation #groups {ns}.data /= #group_size {ns}.data
+scoreboard players set #group {ns}.data 0
+""")
+
+	write_versioned_function("intro/join_group", f"""
+#> join_group
+#
+# @executed			as one selected player
+#
+# @output storage	{ns}:input intro_launch.body_height : where the body of this player waits, one group every {VOICE_GAP} blocks above the camera
+#
+# @description		Each player joins the group after the one the previous player joined, which keeps the groups even.
+#
+
+tag @s remove {ns}.intro.grouped
+scoreboard players add #group {ns}.data 1
+execute if score #group {ns}.data > #groups {ns}.data run scoreboard players set #group {ns}.data 1
+execute store result storage {ns}:input intro_launch.body_height int {VOICE_GAP} run scoreboard players get #group {ns}.data
 """)
 
 	write_versioned_function("intro/none", """
@@ -97,6 +143,7 @@ data modify storage {ns}:input intro_launch.delay set from storage {ns}:work int
 data modify storage {ns}:input intro_launch.waypoints set value []
 data modify storage {ns}:input intro_launch.waypoints append from storage {ns}:work intro.shot
 data modify storage {ns}:input intro_launch.waypoints append from storage {ns}:work wp
+execute if score #groups {ns}.data matches 1.. run function {ns}:v{version}/intro/join_group
 
 data modify storage {ns}:input wrap set value {{}}
 data modify storage {ns}:input wrap.with set from storage {ns}:input intro_launch

@@ -35,6 +35,9 @@ execute if data storage cinemalya:work args{mode:"ride"} run scoreboard players 
 scoreboard players set #protect cinemalya.data 0
 execute if data storage cinemalya:work args{protect:true} run scoreboard players set #protect cinemalya.data 1
 
+## Blocks above the camera where the client of a spectating player keeps their body, which an intro sets for its voice groups
+execute store result score #body_height cinemalya.data run data get storage cinemalya:work args.body_height
+
 ## What to do with the player's gamemode (0 = remember and restore, 1 = leave alone, 2 = no player at all)
 scoreboard players set #mode cinemalya.data 0
 execute if data storage cinemalya:work args{gamemode:"keep"} run scoreboard players set #mode cinemalya.data 1

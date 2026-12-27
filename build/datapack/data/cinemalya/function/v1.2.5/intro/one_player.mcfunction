@@ -1,9 +1,10 @@
 
 #> cinemalya:v1.2.5/intro/one_player
 #
-# @executed	as & at one selected player
+# @executed	at @s
 #
-# @within	cinemalya:v1.2.5/intro/spread with storage cinemalya:work intro
+# @within	cinemalya:v1.2.5/intro/spread with storage cinemalya:work intro [ at @s ]
+#			cinemalya:v1.2.5/intro/spread with storage cinemalya:work intro
 #
 # @args		target_function (unknown)
 #
@@ -31,6 +32,7 @@ data modify storage cinemalya:input intro_launch.delay set from storage cinemaly
 data modify storage cinemalya:input intro_launch.waypoints set value []
 data modify storage cinemalya:input intro_launch.waypoints append from storage cinemalya:work intro.shot
 data modify storage cinemalya:input intro_launch.waypoints append from storage cinemalya:work wp
+execute if score #groups cinemalya.data matches 1.. run function cinemalya:v1.2.5/intro/join_group
 
 data modify storage cinemalya:input wrap set value {}
 data modify storage cinemalya:input wrap.with set from storage cinemalya:input intro_launch

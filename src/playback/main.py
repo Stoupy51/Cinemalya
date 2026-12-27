@@ -2,8 +2,10 @@
 from stewbeet import Mem, write_versioned_function
 
 # Constants
-SYNC_TICKS: int = 5
-""" A camera sends its rider's client everything again at this interval, each camera on a tick of its own. """
+SYNC_TICKS: int = 40
+""" A camera sends its rider's client everything again at this interval, each camera on a tick of its own.
+Each time, the 44 other spectators of a 45 player intro receive the rider and lose it again.
+"""
 
 FIRST_SYNCS: int = 10
 """ Ticks after the launch on which it does so every time, as the client ignores a camera whose chunk it has not received yet. """
@@ -22,6 +24,7 @@ def write_tick(ns: str, version: str) -> None:
 # Whether the client gets everything again on this tick: 0 when it does
 scoreboard players add @s {ns}.age 1
 scoreboard players operation #sync {ns}.data = @s {ns}.age
+scoreboard players operation #sync {ns}.data += @s {ns}.id
 scoreboard players operation #sync {ns}.data %= #{SYNC_TICKS} {ns}.data
 execute if score @s {ns}.age matches ..{FIRST_SYNCS} run scoreboard players set #sync {ns}.data 0
 
@@ -55,11 +58,32 @@ tag @a[tag={ns}.temp,limit=1] remove {ns}.temp
 
 execute if entity @s[tag={ns}.ride] run return run function {ns}:v{version}/playback/hold_rider
 execute if score #sync {ns}.data matches 0 run tp @a[tag={ns}.temp,limit=1] @s
-execute store success score #attached {ns}.data run spectate @s @a[tag={ns}.temp,limit=1]
+execute unless score @s {ns}.body_height matches 1.. store success score #attached {ns}.data run spectate @s @a[tag={ns}.temp,limit=1]
+execute if score @s {ns}.body_height matches 1.. store result storage {ns}:work sel.height int 1 run scoreboard players get @s {ns}.body_height
+execute if score @s {ns}.body_height matches 1.. run function {ns}:v{version}/playback/spectate_apart with storage {ns}:work sel
 execute if score #attached {ns}.data matches 0 unless score #sync {ns}.data matches 0 run tp @a[tag={ns}.temp,limit=1] @s
 execute if entity @s[tag={ns}.double,tag=!{ns}.has_double] at @s run function {ns}:v{version}/travel/double/spawn with entity @s item.components."minecraft:custom_data"
 execute if entity @s[tag={ns}.double] run function {ns}:v{version}/playback/move_double
 function {ns}:v{version}/playback/advance
+""")
+
+	write_versioned_function("playback/spectate_apart", f"""
+#> spectate_apart
+#
+# @executed			as & at the cinematic entity, with the rider tagged {ns}.temp
+#
+# @input macro		height : int - blocks above the camera where the rider's body waits
+#
+# @description		Attaching a player sends their client to where the camera is at that instant, and the server
+#					puts them back on the camera on its own next tick. So the camera is up there for this one command:
+#					the client keeps its body at that height and looks through the camera, which no client saw move.
+#					With the `player_movement_check` game rule on, the server takes a body over 10 blocks from its camera
+#					for a player moving too quickly, and sends it back there every time the client answers.
+#
+
+$tp @s ~ ~$(height) ~
+execute store success score #attached {ns}.data run spectate @s @a[tag={ns}.temp,limit=1]
+tp @s ~ ~ ~
 """)
 
 	write_versioned_function("playback/hold_rider", f"""
@@ -343,6 +367,8 @@ tag @s remove {ns}.temp
 """)
 
 	write_versioned_function("playback/stop_one", f"""
+# Until the server's next tick, a body kept apart is where the last attach sent it
+execute if score @s {ns}.body_height matches 1.. run tp @a[tag={ns}.temp,limit=1] @s
 execute if entity @s[tag={ns}.protect] run effect clear @a[tag={ns}.temp,limit=1] minecraft:resistance
 execute if score #restore {ns}.data matches 1 run function {ns}:v{version}/playback/restore_gamemode
 execute if score #restore {ns}.data matches 0 run function {ns}:v{version}/playback/carry_gamemode

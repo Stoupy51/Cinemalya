@@ -11,7 +11,8 @@
 # Whether the client gets everything again on this tick: 0 when it does
 scoreboard players add @s cinemalya.age 1
 scoreboard players operation #sync cinemalya.data = @s cinemalya.age
-scoreboard players operation #sync cinemalya.data %= #5 cinemalya.data
+scoreboard players operation #sync cinemalya.data += @s cinemalya.id
+scoreboard players operation #sync cinemalya.data %= #40 cinemalya.data
 execute if score @s cinemalya.age matches ..10 run scoreboard players set #sync cinemalya.data 0
 
 # The client learns a new camera with a quantised rotation, corrected while it holds still. In flight, every frame does it

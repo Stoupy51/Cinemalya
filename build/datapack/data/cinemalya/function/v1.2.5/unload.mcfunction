@@ -9,6 +9,7 @@ execute as @e[tag=cinemalya.swap] at @s run function cinemalya:v1.2.5/unload/saf
 
 # Remove scoreboard objectives
 scoreboard objectives remove cinemalya.age
+scoreboard objectives remove cinemalya.body_height
 scoreboard objectives remove cinemalya.click
 scoreboard objectives remove cinemalya.cut
 scoreboard objectives remove cinemalya.data

@@ -15,7 +15,9 @@
 
 execute if entity @s[tag=cinemalya.ride] run return run function cinemalya:v1.2.5/playback/hold_rider
 execute if score #sync cinemalya.data matches 0 run tp @a[tag=cinemalya.temp,limit=1] @s
-execute store success score #attached cinemalya.data run spectate @s @a[tag=cinemalya.temp,limit=1]
+execute unless score @s cinemalya.body_height matches 1.. store success score #attached cinemalya.data run spectate @s @a[tag=cinemalya.temp,limit=1]
+execute if score @s cinemalya.body_height matches 1.. store result storage cinemalya:work sel.height int 1 run scoreboard players get @s cinemalya.body_height
+execute if score @s cinemalya.body_height matches 1.. run function cinemalya:v1.2.5/playback/spectate_apart with storage cinemalya:work sel
 execute if score #attached cinemalya.data matches 0 unless score #sync cinemalya.data matches 0 run tp @a[tag=cinemalya.temp,limit=1] @s
 execute if entity @s[tag=cinemalya.double,tag=!cinemalya.has_double] at @s run function cinemalya:v1.2.5/travel/double/spawn with entity @s item.components."minecraft:custom_data"
 execute if entity @s[tag=cinemalya.double] run function cinemalya:v1.2.5/playback/move_double

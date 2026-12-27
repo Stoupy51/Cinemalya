@@ -23,8 +23,8 @@ function cinemalya:v1.2.5/travel/tags/main
 ## Timing state, and the client-side interpolation that hides the per-frame jumps
 scoreboard players operation @s cinemalya.smoothing = #smoothing cinemalya.data
 scoreboard players set @s cinemalya.frame 0
-scoreboard players operation @s cinemalya.age = @s cinemalya.id
-scoreboard players operation @s cinemalya.age %= #5 cinemalya.data
+scoreboard players set @s cinemalya.age 0
+execute if score #body_height cinemalya.data matches 1.. run scoreboard players operation @s cinemalya.body_height = #body_height cinemalya.data
 execute store result score @s cinemalya.delay run data get storage cinemalya:work args.delay
 execute store result entity @s teleport_duration int 1 run scoreboard players get #smoothing cinemalya.data
 

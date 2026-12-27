@@ -15,7 +15,6 @@ from ..limits import (
 	SAMPLE_COST,
 	WAYPOINT_COST,
 )
-from ..playback.main import SYNC_TICKS
 from .control import write_control
 from .frames import write_frames
 from .pieces import write_pieces
@@ -135,6 +134,9 @@ scoreboard players set #ride {ns}.data 0
 execute if data storage {ns}:work args{{mode:"ride"}} run scoreboard players set #ride {ns}.data 1
 scoreboard players set #protect {ns}.data 0
 execute if data storage {ns}:work args{{protect:true}} run scoreboard players set #protect {ns}.data 1
+
+## Blocks above the camera where the client of a spectating player keeps their body, which an intro sets for its voice groups
+execute store result score #body_height {ns}.data run data get storage {ns}:work args.body_height
 
 ## What to do with the player's gamemode (0 = remember and restore, 1 = leave alone, 2 = no player at all)
 scoreboard players set #mode {ns}.data 0
@@ -279,8 +281,8 @@ function {ns}:v{version}/travel/tags/main
 ## Timing state, and the client-side interpolation that hides the per-frame jumps
 scoreboard players operation @s {ns}.smoothing = #smoothing {ns}.data
 scoreboard players set @s {ns}.frame 0
-scoreboard players operation @s {ns}.age = @s {ns}.id
-scoreboard players operation @s {ns}.age %= #{SYNC_TICKS} {ns}.data
+scoreboard players set @s {ns}.age 0
+execute if score #body_height {ns}.data matches 1.. run scoreboard players operation @s {ns}.body_height = #body_height {ns}.data
 execute store result score @s {ns}.delay run data get storage {ns}:work args.delay
 execute store result entity @s teleport_duration int 1 run scoreboard players get #smoothing {ns}.data
 

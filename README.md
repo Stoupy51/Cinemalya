@@ -123,6 +123,13 @@ execute positioned 36.29 102.97 81.36 rotated 145.55 21.76 run function #cinemal
 
 `target_function` runs as each player and is where you teleport them to their spot; omit it and they stay put. Also takes `selector`, `sound`, `title_color`, `subtitle_color`, and every `launch` field. Intros started at different times each keep their own card and sound.
 
+With a proximity voice mod, every player waiting on the shot hears all the others at full volume, since Mumble places a voice where the body of its speaker is. `voice_groups_of:12` keeps the bodies in groups of at most 12, a group every 100 blocks above the shot, while each player still looks through their camera. `voice_groups_from:16` leaves an intro for fewer than 16 players as it is. The groups are drawn again at each intro.
+
+Voice groups come with two rules:
+
+- Turn the `minecraft:player_movement_check` game rule off while the intro plays. With it on, the server takes each body for a player moving too quickly, sends it back in a loop and writes a line in its log every time.
+- About one tick in 20, and on the first 10, a function finds the player at their body instead of on their camera, where they hear nothing played at them. The reward function of a `minecraft:tick` advancement always finds them on their camera.
+
 <a id="stop"></a>
 ### `#cinemalya:v1/stop`
 
