@@ -8,6 +8,7 @@
 execute as @e[tag=cinemalya.swap] at @s run function cinemalya:v1.2.4/unload/safe_kill
 
 # Remove scoreboard objectives
+scoreboard objectives remove cinemalya.age
 scoreboard objectives remove cinemalya.click
 scoreboard objectives remove cinemalya.cut
 scoreboard objectives remove cinemalya.data
@@ -40,6 +41,7 @@ data remove storage cinemalya:work bounds
 data remove storage cinemalya:work control
 data remove storage cinemalya:work double
 data remove storage cinemalya:work forward
+data remove storage cinemalya:work frame
 data remove storage cinemalya:work frames
 data remove storage cinemalya:work intro
 data remove storage cinemalya:work last_rot

@@ -3,7 +3,7 @@
 #
 # @executed	at @s
 #
-# @within	cinemalya:v1.2.4/playback/at_player with entity @s item.components."minecraft:custom_data" [ at @s ]
+# @within	cinemalya:v1.2.4/playback/hold_player with entity @s item.components."minecraft:custom_data" [ at @s ]
 #
 # @args		pose (unknown)
 #

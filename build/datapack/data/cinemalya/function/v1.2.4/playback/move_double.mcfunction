@@ -1,9 +1,9 @@
 
 #> cinemalya:v1.2.4/playback/move_double
 #
-# @executed	at @a[tag=cinemalya.temp,limit=1]
+# @executed	at @s
 #
-# @within	cinemalya:v1.2.4/playback/at_player
+# @within	cinemalya:v1.2.4/playback/hold_player
 #
 # @description		Stand the mannequin under the camera, looking where it looks.
 #

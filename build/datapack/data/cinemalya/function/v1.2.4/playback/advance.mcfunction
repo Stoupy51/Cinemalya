@@ -4,7 +4,7 @@
 # @executed	at @s
 #
 # @within	cinemalya:v1.2.4/playback/tick
-#			cinemalya:v1.2.4/playback/at_player
+#			cinemalya:v1.2.4/playback/hold_player
 #			cinemalya:v1.2.4/playback/hold_rider
 #
 # @description		Burn a tick of the opening delay, or step onto the next frame once enough ticks
@@ -12,6 +12,7 @@
 #
 
 # Hold still while the opening delay runs down
+execute if entity @s[tag=cinemalya.waiting] run function cinemalya:v1.2.4/travel/deferred/turn
 execute if score @s cinemalya.delay matches 1.. run return run scoreboard players remove @s cinemalya.delay 1
 
 # Only move once per `smoothing` ticks

@@ -15,7 +15,7 @@
 * 🎞️ A ready-made title card intro, and signals to hook your own logic in.
 * 🧭 Works from a command block: `~` and `^` coordinates throughout.
 * 🎯 Rotations sent at full precision, so the camera sweeps instead of notching.
-* ⚡ The path is computed once at launch; playback just pops a frame per step.
+* ⚡ The path is computed once, before the camera flies; playback just pops a frame per step.
 
 📦 Embedded library: package it inside your datapack rather than shipping it separately.
 Requires [LanternLoad](https://github.com/LanternMC/load) and [Bookshelf Spline](https://docs.mcbookshelf.dev/en/latest/modules/spline.html).
@@ -220,7 +220,7 @@ Add your own function to these tags. They run **as and at the player**, or as th
 **Riding.** `mode:"ride"` keeps the player in their own gamemode and sits them on the camera, so they keep their hands, HUD and body, and the camera is where their eyes are. Their head stays free: nothing can turn it for them smoothly, since a forced rotation only moves in steps of one tick. Use the default spectator mode for a sweeping pan. Sneaking cannot get a rider off, the camera puts them back, but the game still prints its dismount hint. Pair it with `protect:true` so nothing hurts them on the way. That clears the player's own resistance effect when the travel ends.
 
 <a id="precision"></a>
-**Rotation precision.** Minecraft quantises rotations to steps of `360/256` = `1.40625°`, which makes a `/spectate` camera turn in visible notches ([MC-184359](https://bugs.mojang.com/browse/MC-184359)). Flipping the camera's `OnGround` flag each tick makes the server send full precision instead. On by default, one command per cinematic per tick, no side effect since display entities are not living entities. It relies on [MC-278440](https://bugs.mojang.com/browse/MC-278440), a community find, so a future version could close it: pass `precise_rotation:false` to opt out.
+**Rotation precision.** Minecraft quantises rotations to steps of `360/256` = `1.40625°`, which makes a `/spectate` camera turn in visible notches ([MC-184359](https://bugs.mojang.com/browse/MC-184359)). Flipping the camera's `OnGround` flag with each frame makes the server send full precision instead. On by default, no side effect since display entities are not living entities. It relies on [MC-278440](https://bugs.mojang.com/browse/MC-278440), a community find, so a future version could close it: pass `precise_rotation:false` to opt out.
 
-**How it works.** A cinematic is an invisible `item_display` the player spectates. Your waypoints become spline control points, Bookshelf samples them into a dense polyline, and each segment picks exactly as many frames as its duration buys. All of that happens once at launch, so playback costs one macro and two NBT reads per step whether the path is 10 frames or 500.
+**How it works.** A cinematic is an invisible `item_display` the player spectates. Your waypoints become spline control points, Bookshelf samples them into a dense polyline, and each segment picks exactly as many frames as its duration buys. All of that happens once, so playback costs one macro and two NBT reads per step whether the path is 10 frames or 500. It is done at launch, or during the `delay` when there is one: launched on 50 players at once, their paths are then built one per tick.
 

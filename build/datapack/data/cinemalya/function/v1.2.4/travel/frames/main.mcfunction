@@ -2,7 +2,7 @@
 #> cinemalya:v1.2.4/travel/frames/main
 #
 # @within	cinemalya:v1.2.4/travel/pieces/build
-#			cinemalya:v1.2.4/travel/start
+#			cinemalya:v1.2.4/travel/build
 #
 # @input storage	cinemalya:work samples, cinemalya:work rot_samples, cinemalya:work lengths, cinemalya:work bounds
 # @input score		#shared_length, #shared_count, #frame_offset, #first_at, #wp_offset cinemalya.data

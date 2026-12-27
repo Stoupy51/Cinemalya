@@ -15,11 +15,16 @@ from ..limits import (
 	SAMPLE_COST,
 	WAYPOINT_COST,
 )
+from ..playback.main import SYNC_TICKS
 from .control import write_control
 from .frames import write_frames
 from .pieces import write_pieces
 from .sampling import write_sampling
 from .waypoints import write_waypoints
+
+# Constants
+BUILD_SCORES: tuple[str, ...] = ("count", "segments", "pieces", "duration", "smoothing", "ease_path", "spare", "last_yaw")
+""" The scores of the launch that building the path reads. """
 
 
 def write_entry_points(ns: str, version: str) -> None:
@@ -178,20 +183,36 @@ execute if data storage {ns}:work args.waypoints[{{tp:true}}] run function {ns}:
 execute if score #pieces {ns}.data matches {MAX_PIECES + 1}.. run return run tellraw @s[type=player] {{text:"Cinemalya: a path takes at most {MAX_PIECES} pieces, which is {MAX_PIECES - 1} teleports",color:"red"}}
 function {ns}:v{version}/travel/waypoints/normalize
 function {ns}:v{version}/travel/budget
-scoreboard players set #frame_offset {ns}.data 0
-scoreboard players set #first_at {ns}.data 1
-scoreboard players set #hold_total {ns}.data 0
-scoreboard players set #wp_offset {ns}.data 0
-execute if score #pieces {ns}.data matches 2.. run function {ns}:v{version}/travel/pieces/main
-execute if score #pieces {ns}.data matches 1 run function {ns}:v{version}/travel/control/main
-execute if score #pieces {ns}.data matches 1 run function {ns}:v{version}/travel/sample/main
-execute if score #pieces {ns}.data matches 1 run function {ns}:v{version}/travel/frames/main
+
+# A camera that holds long enough before flying builds its path meanwhile. The resistance of `protect` lasts as long as the path, so it needs it now
+execute store result score #deferred {ns}.data run data get storage {ns}:work args.delay
+scoreboard players operation #deferred {ns}.data -= #queued {ns}.data
+execute if score #protect {ns}.data matches 1 run scoreboard players set #deferred {ns}.data 0
+execute unless score #deferred {ns}.data matches 1.. run function {ns}:v{version}/travel/build
 
 ## Hand over to the entity, tagging the player so the summoned entity can find them
 execute unless score #mode {ns}.data matches 2 run function #{ns}:v1/signals/on_launch
 execute unless score #mode {ns}.data matches 2 run tag @s add {ns}.temp
 execute summon item_display run function {ns}:v{version}/travel/spawn
 execute unless score #mode {ns}.data matches 2 run tag @s remove {ns}.temp
+""")
+
+	write_versioned_function("travel/build", f"""
+#> build
+#
+# @input storage	{ns}:work args : the arguments, with their waypoints normalized
+# @input score		{", ".join(f"#{score}" for score in BUILD_SCORES)} {ns}.data
+# @output storage	{ns}:work frames
+#
+
+scoreboard players set #frame_offset {ns}.data 0
+scoreboard players set #first_at {ns}.data 1
+scoreboard players set #hold_total {ns}.data 0
+scoreboard players set #wp_offset {ns}.data 0
+execute if score #pieces {ns}.data matches 2.. run return run function {ns}:v{version}/travel/pieces/main
+function {ns}:v{version}/travel/control/main
+function {ns}:v{version}/travel/sample/main
+function {ns}:v{version}/travel/frames/main
 """)
 
 	write_versioned_function("travel/budget", f"""
@@ -258,6 +279,8 @@ function {ns}:v{version}/travel/tags/main
 ## Timing state, and the client-side interpolation that hides the per-frame jumps
 scoreboard players operation @s {ns}.smoothing = #smoothing {ns}.data
 scoreboard players set @s {ns}.frame 0
+scoreboard players operation @s {ns}.age = @s {ns}.id
+scoreboard players operation @s {ns}.age %= #{SYNC_TICKS} {ns}.data
 execute store result score @s {ns}.delay run data get storage {ns}:work args.delay
 execute store result entity @s teleport_duration int 1 run scoreboard players get #smoothing {ns}.data
 
@@ -267,14 +290,10 @@ data modify entity @s Rotation set from storage {ns}:work args.waypoints[0].rot
 data modify entity @s item set value {{id:"minecraft:stone",count:1,components:{{"minecraft:item_model":"minecraft:air"}}}}
 execute if data storage {ns}:work args.particle run function {ns}:v{version}/travel/set_particle
 
-## Teleports and waypoint events in the path: arm the first of each
-scoreboard players set @s {ns}.popped 0
-execute store result score @s {ns}.cut run data get storage {ns}:work frames.cuts[0].at
-execute store result score @s {ns}.event run data get storage {ns}:work frames.events[0].at
-
-## Give this cinematic its own slot in the path storage
+## Give this cinematic its path, or what it takes to build it later
 execute store result storage {ns}:work sel.i int 1 run scoreboard players get @s {ns}.id
-function {ns}:v{version}/travel/store_path with storage {ns}:work sel
+execute unless score #deferred {ns}.data matches 1.. run function {ns}:v{version}/travel/store_path with storage {ns}:work sel
+execute if score #deferred {ns}.data matches 1.. run function {ns}:v{version}/travel/deferred/store with storage {ns}:work sel
 
 ## Attach the player, unless this is a free flying camera
 execute if score #mode {ns}.data matches 2 run tag @s add {ns}.detached
@@ -286,9 +305,11 @@ execute unless score #mode {ns}.data matches 2 run function {ns}:v{version}/trav
 	write_versioned_function("travel/store_path", f"""
 #> store_path
 #
+# @executed			as the cinematic entity
+#
 # @input macro		i : int - the cinematic id
 #
-# @description		Move the freshly built frame lists into this cinematic's own storage slot.
+# @description		Move the freshly built frame lists into this cinematic's own storage slot, then arm its first teleport and its first waypoint event.
 #
 
 $data modify storage {ns}:work paths.i$(i) set value {{}}
@@ -296,6 +317,10 @@ $data modify storage {ns}:work paths.i$(i).points set from storage {ns}:work fra
 $data modify storage {ns}:work paths.i$(i).rotations set from storage {ns}:work frames.rotations
 $data modify storage {ns}:work paths.i$(i).events set from storage {ns}:work frames.events
 $execute if data storage {ns}:work frames.cuts[0] run data modify storage {ns}:work paths.i$(i).cuts set from storage {ns}:work frames.cuts
+
+scoreboard players set @s {ns}.popped 0
+execute store result score @s {ns}.cut run data get storage {ns}:work frames.cuts[0].at
+execute store result score @s {ns}.event run data get storage {ns}:work frames.events[0].at
 """)
 
 	write_versioned_function("travel/set_particle", f"""
@@ -375,6 +400,57 @@ tag @p[tag={ns}.temp] remove {ns}.carry_creative
 """)
 
 
+def write_deferred(ns: str, version: str) -> None:
+	""" Building the path of a camera while it holds still, one camera per tick, so launching a whole server at once costs no long tick. """
+	saved: str = "\n".join(
+		f"$execute store result storage {ns}:work paths.i$(i).deferred.{score} int 1 run scoreboard players get #{score} {ns}.data"
+		for score in BUILD_SCORES
+	)
+	write_versioned_function("travel/deferred/store", f"""
+#> store
+#
+# @executed			as the cinematic entity
+#
+# @input macro		i : int - the cinematic id
+#
+# @description		Put aside everything `travel/build` reads.
+#
+
+tag @s add {ns}.waiting
+scoreboard players add #queued {ns}.data 1
+$data modify storage {ns}:work paths.i$(i) set value {{deferred:{{}}}}
+$data modify storage {ns}:work paths.i$(i).deferred.args set from storage {ns}:work args
+{saved}
+""")
+
+	write_versioned_function("travel/deferred/turn", f"""
+#> turn
+#
+# @executed			as & at a cinematic entity whose path is not built yet
+#
+# @description		The first camera to come here on a tick builds its path. The others wait, unless they are about to fly.
+#
+
+scoreboard players add #queued {ns}.data 1
+execute if score #queued {ns}.data matches 2.. if score @s {ns}.delay matches 2.. run return 0
+tag @s remove {ns}.waiting
+execute store result storage {ns}:work sel.i int 1 run scoreboard players get @s {ns}.id
+function {ns}:v{version}/travel/deferred/load with storage {ns}:work sel
+function {ns}:v{version}/travel/build
+execute store result storage {ns}:work sel.i int 1 run scoreboard players get @s {ns}.id
+function {ns}:v{version}/travel/store_path with storage {ns}:work sel
+""")
+
+	loaded: str = "\n".join(
+		f"$execute store result score #{score} {ns}.data run data get storage {ns}:work paths.i$(i).deferred.{score}"
+		for score in BUILD_SCORES
+	)
+	write_versioned_function("travel/deferred/load", f"""
+$data modify storage {ns}:work args set from storage {ns}:work paths.i$(i).deferred.args
+{loaded}
+""")
+
+
 def write_extra_tags(ns: str, version: str) -> None:
 	""" Copy the caller's own tags onto the cinematic entity, one macro per tag. """
 	write_versioned_function("travel/tags/main", f"""
@@ -425,5 +501,6 @@ def main() -> None:
 	write_frames(ns, version)
 	write_pieces(ns, version)
 	write_start(ns, version)
+	write_deferred(ns, version)
 	write_extra_tags(ns, version)
 

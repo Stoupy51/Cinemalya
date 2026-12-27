@@ -11,6 +11,7 @@
 # 			rotation at full precision instead (MC-278440), and display entities are not living
 # 			entities so nothing else reacts to the flag.
 # 			Discovered by the community while investigating MC-278440.
+# 			This is the flip of a camera holding still: `pop` writes its own along with the frame.
 #
 
 execute store success entity @s OnGround byte 1 store success score @s cinemalya.ground unless score @s cinemalya.ground matches 1

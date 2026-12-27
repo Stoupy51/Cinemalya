@@ -1,6 +1,13 @@
 # Imports
 from stewbeet import Mem, write_versioned_function
 
+# Constants
+SYNC_TICKS: int = 5
+""" A camera sends its rider's client everything again at this interval, each camera on a tick of its own. """
+
+FIRST_SYNCS: int = 10
+""" Ticks after the launch on which it does so every time, as the client ignores a camera whose chunk it has not received yet. """
+
 
 def write_tick(ns: str, version: str) -> None:
 	""" The per-tick loop: find the rider, keep them looking through the camera, advance a frame. """
@@ -12,8 +19,14 @@ def write_tick(ns: str, version: str) -> None:
 # @description		Resolve the player riding this cinematic, then advance it by one tick.
 #
 
-# Full precision rotation, which matters most on the frames the camera is actually turning
-execute if entity @s[tag={ns}.precise] run function {ns}:v{version}/playback/precise_rotation
+# Whether the client gets everything again on this tick: 0 when it does
+scoreboard players add @s {ns}.age 1
+scoreboard players operation #sync {ns}.data = @s {ns}.age
+scoreboard players operation #sync {ns}.data %= #{SYNC_TICKS} {ns}.data
+execute if score @s {ns}.age matches ..{FIRST_SYNCS} run scoreboard players set #sync {ns}.data 0
+
+# The client learns a new camera with a quantised rotation, corrected while it holds still. In flight, every frame does it
+execute if score #sync {ns}.data matches 0 if score @s {ns}.delay matches 1.. if entity @s[tag={ns}.precise] run function {ns}:v{version}/playback/precise_rotation
 
 # A free flying camera has nobody to carry along
 execute if entity @s[tag={ns}.detached] run return run function {ns}:v{version}/playback/advance
@@ -23,22 +36,27 @@ scoreboard players operation #player_id {ns}.id = @s {ns}.id
 execute store success score #found {ns}.data run tag @a[predicate={ns}:has_same_id,limit=1] add {ns}.temp
 execute if score #found {ns}.data matches 0 run return run function {ns}:v{version}/playback/kill
 
-execute at @a[tag={ns}.temp,limit=1] run function {ns}:v{version}/playback/at_player
+function {ns}:v{version}/playback/hold_player
 tag @a[tag={ns}.temp,limit=1] remove {ns}.temp
 """)
 
-	write_versioned_function("playback/at_player", f"""
-#> at_player
+	write_versioned_function("playback/hold_player", f"""
+#> hold_player
 #
-# @executed			as the cinematic entity & at its rider
+# @executed			as & at the cinematic entity, with the rider tagged {ns}.temp
+#
+# @input score		#sync {ns}.data : 0 on the ticks the client gets its position and its camera again
 #
 # @description		Keep the player glued to the camera. Re-issuing /spectate every tick is what
 #					survives a death, a dimension change, or the player pressing a movement key.
+#					It costs and sends nothing while they are still attached, which the server moves along by itself.
+#					A teleport detaches them, so the /spectate after it reaches the client again.
 #
 
 execute if entity @s[tag={ns}.ride] run return run function {ns}:v{version}/playback/hold_rider
-tp @a[distance=0,tag={ns}.temp,limit=1] @s
-execute at @s run spectate @s @a[distance=0,tag={ns}.temp,limit=1]
+execute if score #sync {ns}.data matches 0 run tp @a[tag={ns}.temp,limit=1] @s
+execute store success score #attached {ns}.data run spectate @s @a[tag={ns}.temp,limit=1]
+execute if score #attached {ns}.data matches 0 unless score #sync {ns}.data matches 0 run tp @a[tag={ns}.temp,limit=1] @s
 execute if entity @s[tag={ns}.double,tag=!{ns}.has_double] at @s run function {ns}:v{version}/travel/double/spawn with entity @s item.components."minecraft:custom_data"
 execute if entity @s[tag={ns}.double] run function {ns}:v{version}/playback/move_double
 function {ns}:v{version}/playback/advance
@@ -68,6 +86,7 @@ function {ns}:v{version}/playback/advance
 #
 
 # Hold still while the opening delay runs down
+execute if entity @s[tag={ns}.waiting] run function {ns}:v{version}/travel/deferred/turn
 execute if score @s {ns}.delay matches 1.. run return run scoreboard players remove @s {ns}.delay 1
 
 # Only move once per `smoothing` ticks
@@ -86,13 +105,17 @@ function {ns}:v{version}/playback/pop with storage {ns}:work sel
 # @input macro		i : int - the cinematic id
 #
 # @description		Take the next frame off this cinematic's path and move onto it. Popping keeps the
-#					work per tick constant no matter how long the path is.
+#					work per tick constant no matter how long the path is. The entity is written once,
+#					as each write saves and loads it whole.
 #
 
-$data modify entity @s Pos set from storage {ns}:work paths.i$(i).points[0]
+data modify storage {ns}:work frame set value {{}}
+$data modify storage {ns}:work frame.Pos set from storage {ns}:work paths.i$(i).points[0]
 $data remove storage {ns}:work paths.i$(i).points[0]
-$data modify entity @s Rotation set from storage {ns}:work paths.i$(i).rotations[0]
+$data modify storage {ns}:work frame.Rotation set from storage {ns}:work paths.i$(i).rotations[0]
 $data remove storage {ns}:work paths.i$(i).rotations[0]
+execute if entity @s[tag={ns}.precise] store success storage {ns}:work frame.OnGround byte 1 store success score @s {ns}.ground unless score @s {ns}.ground matches 1
+data modify entity @s {{}} merge from storage {ns}:work frame
 execute if entity @s[tag={ns}.particle] run function {ns}:v{version}/playback/particle
 function {ns}:v{version}/playback/count_pop with storage {ns}:work sel
 $execute unless data storage {ns}:work paths.i$(i).points[0] run function {ns}:v{version}/playback/finish
@@ -190,6 +213,7 @@ $particle $(particle) ~ ~ ~ 0.2 0.2 0.2 0 2
 #				rotation at full precision instead (MC-278440), and display entities are not living
 #				entities so nothing else reacts to the flag.
 #				Discovered by the community while investigating MC-278440.
+#				This is the flip of a camera holding still: `pop` writes its own along with the frame.
 #
 
 execute store success entity @s OnGround byte 1 store success score @s {ns}.ground unless score @s {ns}.ground matches 1

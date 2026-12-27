@@ -2,7 +2,7 @@
 #> cinemalya:v1.2.4/travel/control/main
 #
 # @within	cinemalya:v1.2.4/travel/pieces/build
-#			cinemalya:v1.2.4/travel/start
+#			cinemalya:v1.2.4/travel/build
 #
 # @output storage	cinemalya:work control, cinemalya:work rot_control
 # 

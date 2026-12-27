@@ -24,14 +24,12 @@ execute if data storage cinemalya:work args.waypoints[{tp:true}] run function ci
 execute if score #pieces cinemalya.data matches 9.. run return run tellraw @s[type=player] {text:"Cinemalya: a path takes at most 8 pieces, which is 7 teleports",color:"red"}
 function cinemalya:v1.2.4/travel/waypoints/normalize
 function cinemalya:v1.2.4/travel/budget
-scoreboard players set #frame_offset cinemalya.data 0
-scoreboard players set #first_at cinemalya.data 1
-scoreboard players set #hold_total cinemalya.data 0
-scoreboard players set #wp_offset cinemalya.data 0
-execute if score #pieces cinemalya.data matches 2.. run function cinemalya:v1.2.4/travel/pieces/main
-execute if score #pieces cinemalya.data matches 1 run function cinemalya:v1.2.4/travel/control/main
-execute if score #pieces cinemalya.data matches 1 run function cinemalya:v1.2.4/travel/sample/main
-execute if score #pieces cinemalya.data matches 1 run function cinemalya:v1.2.4/travel/frames/main
+
+# A camera that holds long enough before flying builds its path meanwhile. The resistance of `protect` lasts as long as the path, so it needs it now
+execute store result score #deferred cinemalya.data run data get storage cinemalya:work args.delay
+scoreboard players operation #deferred cinemalya.data -= #queued cinemalya.data
+execute if score #protect cinemalya.data matches 1 run scoreboard players set #deferred cinemalya.data 0
+execute unless score #deferred cinemalya.data matches 1.. run function cinemalya:v1.2.4/travel/build
 
 ## Hand over to the entity, tagging the player so the summoned entity can find them
 execute unless score #mode cinemalya.data matches 2 run function #cinemalya:v1/signals/on_launch

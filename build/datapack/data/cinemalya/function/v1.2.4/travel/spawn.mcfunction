@@ -23,6 +23,8 @@ function cinemalya:v1.2.4/travel/tags/main
 ## Timing state, and the client-side interpolation that hides the per-frame jumps
 scoreboard players operation @s cinemalya.smoothing = #smoothing cinemalya.data
 scoreboard players set @s cinemalya.frame 0
+scoreboard players operation @s cinemalya.age = @s cinemalya.id
+scoreboard players operation @s cinemalya.age %= #5 cinemalya.data
 execute store result score @s cinemalya.delay run data get storage cinemalya:work args.delay
 execute store result entity @s teleport_duration int 1 run scoreboard players get #smoothing cinemalya.data
 
@@ -32,14 +34,10 @@ data modify entity @s Rotation set from storage cinemalya:work args.waypoints[0]
 data modify entity @s item set value {id:"minecraft:stone",count:1,components:{"minecraft:item_model":"minecraft:air"}}
 execute if data storage cinemalya:work args.particle run function cinemalya:v1.2.4/travel/set_particle
 
-## Teleports and waypoint events in the path: arm the first of each
-scoreboard players set @s cinemalya.popped 0
-execute store result score @s cinemalya.cut run data get storage cinemalya:work frames.cuts[0].at
-execute store result score @s cinemalya.event run data get storage cinemalya:work frames.events[0].at
-
-## Give this cinematic its own slot in the path storage
+## Give this cinematic its path, or what it takes to build it later
 execute store result storage cinemalya:work sel.i int 1 run scoreboard players get @s cinemalya.id
-function cinemalya:v1.2.4/travel/store_path with storage cinemalya:work sel
+execute unless score #deferred cinemalya.data matches 1.. run function cinemalya:v1.2.4/travel/store_path with storage cinemalya:work sel
+execute if score #deferred cinemalya.data matches 1.. run function cinemalya:v1.2.4/travel/deferred/store with storage cinemalya:work sel
 
 ## Attach the player, unless this is a free flying camera
 execute if score #mode cinemalya.data matches 2 run tag @s add cinemalya.detached

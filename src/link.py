@@ -32,6 +32,7 @@ def beet_default(ctx: Context) -> None:
 # Objectives initialization
 scoreboard objectives add {ns}.data dummy
 scoreboard objectives add {ns}.id dummy
+scoreboard objectives add {ns}.age dummy
 scoreboard objectives add {ns}.delay dummy
 scoreboard objectives add {ns}.frame dummy
 scoreboard objectives add {ns}.smoothing dummy
@@ -52,6 +53,7 @@ execute unless score #next_id {ns}.id matches 0.. run scoreboard players set #ne
 
 	write_tick_file(f"""
 # Cinematic playback (the score gates keep the selectors out of the tick when nothing is playing)
+scoreboard players set #queued {ns}.data 0
 execute if score #entities {ns}.data matches 1.. as @e[type=item_display,tag={ns}.cinematic] at @s run function {ns}:v{version}/playback/tick
 execute if score #lines {ns}.data matches 1.. as @e[type=text_display,tag={ns}.intro.display] at @s run function {ns}:v{version}/intro/tick
 execute if score #editors {ns}.data matches 1.. run function {ns}:v{version}/editor/tick

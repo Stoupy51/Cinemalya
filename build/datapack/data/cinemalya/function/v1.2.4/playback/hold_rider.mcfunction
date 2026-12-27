@@ -1,9 +1,9 @@
 
 #> cinemalya:v1.2.4/playback/hold_rider
 #
-# @executed	at @a[tag=cinemalya.temp,limit=1]
+# @executed	at @s
 #
-# @within	cinemalya:v1.2.4/playback/at_player
+# @within	cinemalya:v1.2.4/playback/hold_player
 #
 # @description		A rider the camera carries needs no teleport. Sneaking dismounts it, so it is put back on every tick it is not aboard.
 #

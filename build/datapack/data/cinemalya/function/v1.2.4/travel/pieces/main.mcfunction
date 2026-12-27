@@ -1,7 +1,7 @@
 
 #> cinemalya:v1.2.4/travel/pieces/main
 #
-# @within	cinemalya:v1.2.4/travel/start
+# @within	cinemalya:v1.2.4/travel/build
 #
 # @input storage	cinemalya:work args.waypoints : the normalized list, some waypoints carrying `tp:true`
 # @input score		#pieces cinemalya.data
