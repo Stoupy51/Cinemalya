@@ -42,9 +42,11 @@ scoreboard objectives add {ns}.event dummy
 scoreboard objectives add {ns}.click minecraft.used:minecraft.carrot_on_a_stick
 scoreboard objectives add {ns}.drop minecraft.dropped:minecraft.carrot_on_a_stick
 
-# A /reload keeps the entities and their sampled paths, so only the live counters have to be rebuilt
-execute store result score #entities {ns}.data if entity @e[tag={ns}.cinematic]
-execute store result score #lines {ns}.data if entity @e[tag={ns}.intro.display]
+# Raise the live counters to what is loaded, never lower them: a camera in an unloaded chunk is not seen here, and still counts down when it ends
+execute store result score #loaded {ns}.data if entity @e[tag={ns}.cinematic]
+scoreboard players operation #entities {ns}.data > #loaded {ns}.data
+execute store result score #loaded {ns}.data if entity @e[tag={ns}.intro.display]
+scoreboard players operation #lines {ns}.data > #loaded {ns}.data
 execute unless score #next_id {ns}.id matches 0.. run scoreboard players set #next_id {ns}.id 0
 """)
 

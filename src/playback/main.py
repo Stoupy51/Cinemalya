@@ -251,11 +251,18 @@ execute if entity @s[tag={ns}.was_creative] as @a[tag={ns}.temp,limit=1] run gam
 # @description		Dispose of the camera and the path it was flying, keeping #entities in step.
 #
 
+# A waypoint's function may have stopped this cinematic in the middle of its own frame, which then ends it a second time
+execute unless entity @s[tag={ns}.cinematic] run return 0
+tag @s remove {ns}.cinematic
+
 scoreboard players remove #entities {ns}.data 1
 execute if entity @s[tag={ns}.double] run function {ns}:v{version}/playback/remove_double
 execute store result storage {ns}:work sel.i int 1 run scoreboard players get @s {ns}.id
 function {ns}:v{version}/playback/clear_path with storage {ns}:work sel
 kill @s
+
+# A camera that was never counted, left in a chunk by an older version, takes the count under the cameras still flying
+execute if score #entities {ns}.data matches ..0 store result score #entities {ns}.data if entity @e[type=item_display,tag={ns}.cinematic]
 """)
 
 	write_versioned_function("playback/clear_path", f"""
