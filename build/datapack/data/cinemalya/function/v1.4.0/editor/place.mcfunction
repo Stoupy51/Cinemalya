@@ -1,0 +1,21 @@
+
+#> cinemalya:v1.4.0/editor/place
+#
+# @executed	at @s
+#
+# @within	cinemalya:v1.4.0/editor/on_use
+#
+# @description		Record the player's eyes and rotation as the next keyframe. Sneaking lowers the eyes, so
+# 				the eye anchor is read off the number display rather than computed from the feet.
+#
+
+execute if score #keyframes cinemalya.data matches 128.. run return run title @s actionbar {text:"The path is full (128 keyframes)",color:"red"}
+scoreboard players add #keyframes cinemalya.data 1
+scoreboard players add #keyframe_id cinemalya.data 1
+execute anchored eyes positioned ^ ^ ^ summon text_display run function cinemalya:v1.4.0/editor/label
+data modify storage cinemalya:editor new.rot set from entity @s Rotation
+data modify storage cinemalya:editor keyframes append from storage cinemalya:editor new
+function cinemalya:v1.4.0/editor/refresh
+title @s actionbar [{text:"Keyframe ",color:"gold"},{score:{name:"#keyframes",objective:"cinemalya.data"},color:"yellow"},{text:" placed",color:"gold"}]
+playsound minecraft:ui.button.click master @s ~ ~ ~ 0.5 1.6
+

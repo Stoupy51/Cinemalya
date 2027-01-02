@@ -1,6 +1,6 @@
 {
 	"values": [
 		"#cinemalya:dependencies",
-		"cinemalya:v1.3.0/load/enumerate"
+		"cinemalya:v1.4.0/load/enumerate"
 	]
 }

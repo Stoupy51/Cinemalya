@@ -20,7 +20,7 @@
       {
         "effect": {
           "type": "minecraft:run_function",
-          "function": "cinemalya:v1.3.0/editor/on_attack"
+          "function": "cinemalya:v1.4.0/editor/on_attack"
         }
       }
     ]
