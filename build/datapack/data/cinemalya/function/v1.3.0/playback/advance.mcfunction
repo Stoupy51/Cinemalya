@@ -14,6 +14,7 @@
 # Hold still while the opening delay runs down
 execute if entity @s[tag=cinemalya.waiting] run function cinemalya:v1.3.0/travel/deferred/turn
 execute if score @s cinemalya.delay matches 1.. run return run scoreboard players remove @s cinemalya.delay 1
+execute if entity @s[tag=cinemalya.landing] run return run function cinemalya:v1.3.0/playback/finish
 
 # Only move once per `smoothing` ticks
 scoreboard players add @s cinemalya.frame 1

@@ -11,8 +11,11 @@ from stewbeet import write_versioned_function
 from stouputils.typing import JsonDict
 
 # Constants
-EXPORT_DURATION: int = 200
-""" Ticks the exported travel lasts. Nothing is timed while editing, so the player edits this in the command. """
+DEFAULT_DURATION: int = 200
+""" Ticks the previewed and exported travels last until an editor picks another duration. """
+
+LONGEST_DURATION: int = 180
+""" Seconds at the end of the slider. A longer travel is written in the command by hand. """
 
 EXPORT_EASE: str = "linear"
 """ How the exported travel accelerates, written in the command so that changing it is one word: linear, ease_in, ease_out or ease_in_out. """
@@ -48,14 +51,15 @@ def number(key: str) -> str:
 def write_export(ns: str, version: str) -> None:
 	""" The export dialog, the command text it shows, and the preview it offers. """
 	major: str = version.split(".")[0]
-	launch: str = f'function #{ns}:v{major}/launch_path {{with:{{duration:{EXPORT_DURATION},ease:"{EXPORT_EASE}",smoothing:1,delay:0,gamemode:"restore",precise_rotation:true,tags:[],waypoints:['
+	default_duration: str = f"execute unless data storage {ns}:editor duration run data modify storage {ns}:editor duration set value {DEFAULT_DURATION}"
+	launch: str = f'function #{ns}:v{major}/launch_path {{with:{{duration:$(duration),ease:"{EXPORT_EASE}",smoothing:1,delay:0,gamemode:"restore",precise_rotation:true,tags:[],waypoints:['
 	dialog: JsonDict = {
 		"type": "minecraft:multi_action",
 		"title": {"text": "Cinemalya Export", "color": "gold", "bold": True},
 		"body": [{"type": "minecraft:plain_message", "width": 400, "contents": [
 			{"text": "Click a box, then ", "color": "white"}, {"text": "Ctrl+A", "color": "yellow"}, {"text": " and ", "color": "white"}, {"text": "Ctrl+C", "color": "yellow"},
 			{"text": ", and paste it in a command block or a function: chat cuts commands at ", "color": "white"}, {"text": "256 characters", "color": "red"}, {"text": ".\n", "color": "white"},
-			{"text": f"duration:{EXPORT_DURATION}", "color": "aqua"}, {"text": " is the whole travel in ticks. ", "color": "white"}, {"text": f'ease:"{EXPORT_EASE}"', "color": "aqua"},
+			{"text": "duration", "color": "aqua"}, {"text": " is the whole travel in ticks, 20 per second of the slider. ", "color": "white"}, {"text": f'ease:"{EXPORT_EASE}"', "color": "aqua"},
 			{"text": " is how it moves between keyframes: ", "color": "white"}, {"text": "linear", "color": "yellow"}, {"text": " (constant speed), ", "color": "white"},
 			{"text": "ease_in", "color": "yellow"}, {"text": " (starts slow), ", "color": "white"}, {"text": "ease_out", "color": "yellow"}, {"text": " (ends slow), ", "color": "white"},
 			{"text": "ease_in_out", "color": "yellow"}, {"text": " (both).\n", "color": "white"},
@@ -65,14 +69,22 @@ def write_export(ns: str, version: str) -> None:
 			{"text": " coordinates, which start on the first keyframe: change them to move the whole path.", "color": "white"},
 		]}],
 		"inputs": [
-			{"type": "minecraft:text", "key": key, "label": label, "initial": "", "max_length": COMMAND_LENGTH, "width": 400, "multiline": {"max_lines": 64, "height": 80}}
-			for key, label in (("absolute", {"text": "Absolute positions", "color": "gold"}), ("relative", {"text": "Positions relative to the first keyframe", "color": "aqua"}))
+			{"type": "minecraft:number_range", "key": "seconds", "label": "Duration in seconds", "start": 1, "end": LONGEST_DURATION, "step": 1, "width": 400},
+			*(
+				{"type": "minecraft:text", "key": key, "label": label, "initial": "", "max_length": COMMAND_LENGTH, "width": 400, "multiline": {"max_lines": 64, "height": 45}}
+				for key, label in (("absolute", {"text": "Absolute positions", "color": "gold"}), ("relative", {"text": "Positions relative to the first keyframe", "color": "aqua"}))
+			),
 		],
 		"actions": [
-			{"label": {"text": "Preview", "color": "green"}, "action": {"type": "minecraft:run_command", "command": f"/function {ns}:v{version}/editor/preview"}},
+			{"label": {"text": label, "color": color}, "tooltip": tooltip, "action": {"type": "minecraft:dynamic/run_command", "template": f"function {ns}:v{version}/editor/export/{name} {{seconds:$(seconds)}}"}}
+			for label, color, tooltip, name in (
+				("Preview", "green", "Fly the path in this many seconds", "timed_preview"),
+				("Update the commands", "aqua", "Write this duration in the two commands", "timed_export"),
+			)
+		] + [
 			{"label": {"text": "Clear keyframes", "color": "red"}, "action": {"type": "minecraft:run_command", "command": f"/function {ns}:v{version}/editor/reset"}},
 		],
-		"columns": 2,
+		"columns": 3,
 		"exit_action": {"label": "Close"},
 	}
 
@@ -86,6 +98,8 @@ def write_export(ns: str, version: str) -> None:
 
 execute if score #keyframes {ns}.data matches ..1 run return run title @s actionbar {{text:"Place at least two keyframes to export",color:"red"}}
 data modify storage {ns}:editor export set value {{abs:"",rel:"",sep:"",tp:""}}
+{default_duration}
+data modify storage {ns}:editor export.duration set from storage {ns}:editor duration
 data modify storage {ns}:editor iter set from storage {ns}:editor keyframes
 execute store result score #x0 {ns}.data run data get storage {ns}:editor keyframes[0].pos[0] 100
 execute store result score #y0 {ns}.data run data get storage {ns}:editor keyframes[0].pos[1] 100
@@ -100,9 +114,25 @@ scoreboard players operation #z {ns}.data = #z0 {ns}.data
 function {ns}:v{version}/editor/export/wrap with storage {ns}:editor export
 
 data modify storage {ns}:editor dialog set value {json.dumps(dialog)}
-data modify storage {ns}:editor dialog.inputs[0].initial set from storage {ns}:editor export.abs
-data modify storage {ns}:editor dialog.inputs[1].initial set from storage {ns}:editor export.rel
+execute store result storage {ns}:editor dialog.inputs[0].initial float 0.05 run data get storage {ns}:editor duration
+data modify storage {ns}:editor dialog.inputs[1].initial set from storage {ns}:editor export.abs
+data modify storage {ns}:editor dialog.inputs[2].initial set from storage {ns}:editor export.rel
 function {ns}:v{version}/editor/export/show with storage {ns}:editor
+""")
+
+	# The two buttons that read the slider
+	for name, target in (("timed_preview", "preview"), ("timed_export", "export/main")):
+		write_versioned_function(f"editor/export/{name}", f"""
+#> {name}
+#
+# @executed			as & at the player
+#
+# @input macro		seconds : int - how long the travel lasts, kept for the next previews and exports
+#
+
+$scoreboard players set #seconds {ns}.data $(seconds)
+execute store result storage {ns}:editor duration int 20 run scoreboard players get #seconds {ns}.data
+function {ns}:v{version}/editor/{target}
 """)
 
 	write_versioned_function("editor/export/loop", f"""
@@ -150,7 +180,9 @@ $dialog show @s $(dialog)
 #
 
 execute if score #keyframes {ns}.data matches ..1 run return run title @s actionbar {{text:"Place at least two keyframes to preview",color:"red"}}
-data modify storage {ns}:editor preview set value {{with:{{duration:{EXPORT_DURATION}}}}}
+{default_duration}
+data modify storage {ns}:editor preview set value {{with:{{}}}}
+data modify storage {ns}:editor preview.with.duration set from storage {ns}:editor duration
 data modify storage {ns}:editor preview.with.waypoints set from storage {ns}:editor keyframes
 function {ns}:v{version}/travel/from_waypoints with storage {ns}:editor preview
 """)

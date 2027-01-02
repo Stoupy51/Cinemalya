@@ -23,5 +23,5 @@ execute if entity @s[tag=cinemalya.precise] store success storage cinemalya:work
 data modify entity @s {} merge from storage cinemalya:work frame
 execute if entity @s[tag=cinemalya.particle] run function cinemalya:v1.3.0/playback/particle
 function cinemalya:v1.3.0/playback/count_pop with storage cinemalya:work sel
-$execute unless data storage cinemalya:work paths.i$(i).points[0] run function cinemalya:v1.3.0/playback/finish
+$execute unless data storage cinemalya:work paths.i$(i).points[0] run function cinemalya:v1.3.0/playback/last_frame
 

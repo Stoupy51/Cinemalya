@@ -20,17 +20,22 @@ scoreboard objectives remove cinemalya.frame
 scoreboard objectives remove cinemalya.ground
 scoreboard objectives remove cinemalya.id
 scoreboard objectives remove cinemalya.popped
+scoreboard objectives remove cinemalya.selected
 scoreboard objectives remove cinemalya.smoothing
 scoreboard objectives remove load.status
 
 # Clear storages
 data remove storage cinemalya:editor dialog
 data remove storage cinemalya:editor drawing
+data remove storage cinemalya:editor duration
 data remove storage cinemalya:editor export
+data remove storage cinemalya:editor eyes
 data remove storage cinemalya:editor iter
 data remove storage cinemalya:editor keyframes
 data remove storage cinemalya:editor new
+data remove storage cinemalya:editor number
 data remove storage cinemalya:editor preview
+data remove storage cinemalya:editor previous
 data remove storage cinemalya:editor segment
 data remove storage cinemalya:editor trail
 data remove storage cinemalya:input intro_launch
@@ -39,12 +44,14 @@ data remove storage cinemalya:work acc
 data remove storage cinemalya:work ahead
 data remove storage cinemalya:work args
 data remove storage cinemalya:work bounds
+data remove storage cinemalya:work compared
 data remove storage cinemalya:work control
 data remove storage cinemalya:work double
 data remove storage cinemalya:work forward
 data remove storage cinemalya:work frame
 data remove storage cinemalya:work frames
 data remove storage cinemalya:work intro
+data remove storage cinemalya:work key
 data remove storage cinemalya:work last_rot
 data remove storage cinemalya:work lengths
 data remove storage cinemalya:work measure
@@ -56,6 +63,8 @@ data remove storage cinemalya:work rot_samples
 data remove storage cinemalya:work samples
 data remove storage cinemalya:work scan
 data remove storage cinemalya:work sel
+data remove storage cinemalya:work shared
 data remove storage cinemalya:work trail
+data remove storage cinemalya:work whole
 data remove storage cinemalya:work wp
 

@@ -5,6 +5,7 @@
 #
 # @within	cinemalya:v1.3.0/travel/waypoints/resolve_at
 #			cinemalya:v1.3.0/travel/waypoints/target_here
+#			cinemalya:v1.3.0/travel/shared/read_place
 #			cinemalya:v1.3.0/intro/start
 #
 # @output storage	cinemalya:work ahead : the point one block down the caller's line of sight

@@ -1,7 +1,7 @@
 
 #> cinemalya:v1.3.0/travel/budget
 #
-# @within	cinemalya:v1.3.0/travel/start
+# @within	cinemalya:v1.3.0/travel/prepare
 #
 # @input score		#count, #pieces, #duration, #timed_count, #timed_ticks, #ease_path cinemalya.data
 # @output score		#smoothing cinemalya.data : raised until the travel stays under 600 frames

@@ -154,11 +154,14 @@ https://github.com/user-attachments/assets/0180165c-f481-47a7-9d31-23b4a836decd
 |-----------------------|----------------------------------------------------------|
 | Right click           | Place a keyframe at your eyes, with your rotation        |
 | Left click            | Remove the last keyframe                                 |
-| Sneak + right click   | Preview the path                                         |
 | Swap hands (default F) | Make the last keyframe a teleport, or fly to it again   |
+| Sneak + left click    | Select the keyframe whose number you aim at              |
+| Sneak + right click   | Preview the path                                         |
 | Drop it               | Open the export, with the item handed back to you        |
 
-The export shows two `launch_path` commands to copy into a command block: one with absolute positions, one with positions relative to its `execute positioned` coordinates, which start on the first keyframe, so editing them moves the whole path. Both last `duration:200` ticks and move between keyframes with `ease:"linear"`, written in the command so you edit them there (`ease_in`, `ease_out` and `ease_in_out` are the other choices). Every other option is written with its default value too, except `particle` and `spline`. Every editor shares the same path, up to 128 keyframes, and it is cleared when the last of them stops.
+The number of a selected keyframe turns green, and the first three clicks then act on it: right click moves it to your eyes, left click removes it, swapping hands changes how it is reached. Sneak + left click on it again, or on nothing, to unselect it.
+
+The export shows two `launch_path` commands to copy into a command block: one with absolute positions, one with positions relative to its `execute positioned` coordinates, which start on the first keyframe, so editing them moves the whole path. The slider above them sets how long the travel lasts, 10 seconds to begin with and 180 at most: `Preview` flies the path in that time, `Update the commands` writes it as their `duration` in ticks, and sneak + right click keeps it for the next previews. Both move between keyframes with `ease:"linear"`, written in the command so you edit it there (`ease_in`, `ease_out` and `ease_in_out` are the other choices). Every other option is written with its default value too, except `particle` and `spline`. Every editor shares the same path, up to 128 keyframes, and it is cleared when the last of them stops.
 
 <br>
 

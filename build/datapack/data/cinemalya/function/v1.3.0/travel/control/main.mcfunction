@@ -2,7 +2,7 @@
 #> cinemalya:v1.3.0/travel/control/main
 #
 # @within	cinemalya:v1.3.0/travel/pieces/build
-#			cinemalya:v1.3.0/travel/build
+#			cinemalya:v1.3.0/travel/build_frames
 #
 # @output storage	cinemalya:work control, cinemalya:work rot_control
 # 

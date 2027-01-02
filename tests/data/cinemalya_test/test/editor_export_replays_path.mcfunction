@@ -19,6 +19,8 @@ tp @s -3.5 200 3.5 90 20
 dummy @s use
 await score #keyframes cinemalya.data matches 3
 
+data modify storage cinemalya:editor duration set value 60
+
 # Dropping the item opens the export and hands the item back (a dummy drops nothing out of its test area)
 tp @s ~2.5 ~ ~2.5
 dummy @s drop
@@ -28,6 +30,10 @@ await items entity @s weapon.mainhand *[custom_data~{cinemalya:{editor:true}}]
 # The export addresses `@a`, and the loader is a second player: two launches in one tick overrun the command chain and only the first camera appears
 data modify storage cinemalya:editor export.abs set string storage cinemalya:editor export.abs 18
 data modify storage cinemalya:editor export.rel set string storage cinemalya:editor export.rel 14
+
+# The commands last as long as the editor chose, 3 seconds here
+data modify storage cinemalya:editor export.start set string storage cinemalya:editor export.abs 42 53
+assert data storage cinemalya:editor {export:{start:"duration:60"}}
 
 # Both commands land the camera on the last keyframe, which sets the player down 1.6 blocks under it
 tp @s 1.5 200 1.5

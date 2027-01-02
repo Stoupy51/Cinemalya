@@ -21,8 +21,10 @@ execute if score #precise cinemalya.data matches 1 run tag @s add cinemalya.prec
 function cinemalya:v1.3.0/travel/tags/main
 
 ## Timing state, and the client-side interpolation that hides the per-frame jumps
+# The first frame leaves at once, as the client takes `smoothing` ticks to glide to it
 scoreboard players operation @s cinemalya.smoothing = #smoothing cinemalya.data
-scoreboard players set @s cinemalya.frame 0
+scoreboard players operation @s cinemalya.frame = #smoothing cinemalya.data
+scoreboard players remove @s cinemalya.frame 1
 scoreboard players set @s cinemalya.age 0
 execute if score #body_height cinemalya.data matches 1.. run scoreboard players operation @s cinemalya.body_height = #body_height cinemalya.data
 execute store result score @s cinemalya.delay run data get storage cinemalya:work args.delay

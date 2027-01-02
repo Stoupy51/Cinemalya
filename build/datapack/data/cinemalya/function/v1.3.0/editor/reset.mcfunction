@@ -11,4 +11,5 @@ kill @e[type=text_display,tag=cinemalya.keyframe]
 data modify storage cinemalya:editor keyframes set value []
 data modify storage cinemalya:editor trail set value []
 scoreboard players set #keyframes cinemalya.data 0
+scoreboard players reset * cinemalya.selected
 

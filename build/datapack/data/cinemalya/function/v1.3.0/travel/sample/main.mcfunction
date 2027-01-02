@@ -2,7 +2,7 @@
 #> cinemalya:v1.3.0/travel/sample/main
 #
 # @within	cinemalya:v1.3.0/travel/pieces/build
-#			cinemalya:v1.3.0/travel/build
+#			cinemalya:v1.3.0/travel/build_frames
 #
 # @input score		#spare cinemalya.data : the samples this piece may take on top of one per segment
 # @output storage	cinemalya:work samples, cinemalya:work rot_samples

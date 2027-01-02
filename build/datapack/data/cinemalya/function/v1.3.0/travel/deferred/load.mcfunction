@@ -17,4 +17,5 @@ $execute store result score #smoothing cinemalya.data run data get storage cinem
 $execute store result score #ease_path cinemalya.data run data get storage cinemalya:work paths.i$(i).deferred.ease_path
 $execute store result score #spare cinemalya.data run data get storage cinemalya:work paths.i$(i).deferred.spare
 $execute store result score #last_yaw cinemalya.data run data get storage cinemalya:work paths.i$(i).deferred.last_yaw
+$execute store result score #path cinemalya.data run data get storage cinemalya:work paths.i$(i).deferred.path
 

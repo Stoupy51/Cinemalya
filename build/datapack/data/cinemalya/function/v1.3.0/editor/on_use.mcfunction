@@ -11,5 +11,6 @@
 scoreboard players reset @s cinemalya.click
 execute unless items entity @s weapon.mainhand *[custom_data~{cinemalya:{editor:true}}] run return 0
 execute if predicate {type:"minecraft:entity_properties",entity:"this",predicate:{flags:{is_sneaking:true}}} run return run function cinemalya:v1.3.0/editor/preview
+execute if score @s cinemalya.selected matches 1.. run return run function cinemalya:v1.3.0/editor/move
 function cinemalya:v1.3.0/editor/place
 

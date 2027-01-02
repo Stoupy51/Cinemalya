@@ -1,7 +1,7 @@
 
 #> cinemalya:v1.3.0/travel/pieces/main
 #
-# @within	cinemalya:v1.3.0/travel/build
+# @within	cinemalya:v1.3.0/travel/build_frames
 #
 # @input storage	cinemalya:work args.waypoints : the normalized list, some waypoints carrying `tp:true`
 # @input score		#pieces cinemalya.data
@@ -22,6 +22,9 @@ scoreboard players operation #total_segments cinemalya.data = #count cinemalya.d
 scoreboard players operation #total_segments cinemalya.data -= #pieces cinemalya.data
 execute if score #total_segments cinemalya.data matches ..0 run scoreboard players set #total_segments cinemalya.data 1
 
+# The pieces take the place of the whole list one by one, and the camera starts on its first waypoint
+data modify storage cinemalya:work whole set from storage cinemalya:work args.waypoints
 function cinemalya:v1.3.0/travel/pieces/next
+data modify storage cinemalya:work args.waypoints set from storage cinemalya:work whole
 data modify storage cinemalya:work frames set from storage cinemalya:work acc
 

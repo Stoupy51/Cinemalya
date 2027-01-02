@@ -4,6 +4,7 @@
 # @executed	as a throwaway marker freshly summoned on the caller's position
 #
 # @within	cinemalya:v1.3.0/travel/waypoints/target_here
+#			cinemalya:v1.3.0/travel/shared/read_place
 #			cinemalya:v1.3.0/intro/start
 #
 # @input storage	cinemalya:work ahead : the point to face, from look_ahead

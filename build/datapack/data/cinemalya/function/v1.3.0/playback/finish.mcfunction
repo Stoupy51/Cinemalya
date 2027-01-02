@@ -3,7 +3,8 @@
 #
 # @executed	at @s
 #
-# @within	cinemalya:v1.3.0/playback/pop
+# @within	cinemalya:v1.3.0/playback/advance
+#			cinemalya:v1.3.0/playback/last_frame
 #
 # @description		The path ran out: put the rider down and dispose of the camera.
 #

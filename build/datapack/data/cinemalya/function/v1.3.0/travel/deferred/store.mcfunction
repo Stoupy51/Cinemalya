@@ -24,4 +24,5 @@ $execute store result storage cinemalya:work paths.i$(i).deferred.smoothing int 
 $execute store result storage cinemalya:work paths.i$(i).deferred.ease_path int 1 run scoreboard players get #ease_path cinemalya.data
 $execute store result storage cinemalya:work paths.i$(i).deferred.spare int 1 run scoreboard players get #spare cinemalya.data
 $execute store result storage cinemalya:work paths.i$(i).deferred.last_yaw int 1 run scoreboard players get #last_yaw cinemalya.data
+$execute store result storage cinemalya:work paths.i$(i).deferred.path int 1 run scoreboard players get #path cinemalya.data
 

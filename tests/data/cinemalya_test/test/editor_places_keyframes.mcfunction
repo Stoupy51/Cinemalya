@@ -15,7 +15,7 @@ dummy @s use
 await score #keyframes cinemalya.data matches 2
 assert data storage cinemalya:editor keyframes[{rot:[-90.0f,-10.0f]}]
 assert data storage cinemalya:editor trail[0]
-execute positioned ~3.5 ~1.62 ~3.5 run assert entity @e[type=text_display,tag=cinemalya.keyframe,distance=..0.01,scores={cinemalya.data=2}]
+execute positioned ~3.5 ~1.62 ~3.5 run assert entity @e[type=text_display,tag=cinemalya.keyframe,distance=..0.01,nbt={text:{text:"2"}}]
 
 function #cinemalya:v1/editor/stop
 assert not items entity @s container.* *[custom_data~{cinemalya:{editor:true}}]

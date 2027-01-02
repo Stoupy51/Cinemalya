@@ -1,7 +1,7 @@
 
 #> cinemalya:v1.3.0/travel/waypoints/normalize
 #
-# @within	cinemalya:v1.3.0/travel/start
+# @within	cinemalya:v1.3.0/travel/prepare
 #
 # @output score		#segments cinemalya.data
 # 
