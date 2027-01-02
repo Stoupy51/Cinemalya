@@ -42,7 +42,10 @@ scoreboard players operation #total_segments {ns}.data = #count {ns}.data
 scoreboard players operation #total_segments {ns}.data -= #pieces {ns}.data
 execute if score #total_segments {ns}.data matches ..0 run scoreboard players set #total_segments {ns}.data 1
 
+# The pieces take the place of the whole list one by one, and the camera starts on its first waypoint
+data modify storage {ns}:work whole set from storage {ns}:work args.waypoints
 function {ns}:v{version}/travel/pieces/next
+data modify storage {ns}:work args.waypoints set from storage {ns}:work whole
 data modify storage {ns}:work frames set from storage {ns}:work acc
 """)
 

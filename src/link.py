@@ -52,6 +52,9 @@ scoreboard players operation #lines {ns}.data > #loaded {ns}.data
 execute unless score #next_id {ns}.id matches 0.. run scoreboard players set #next_id {ns}.id 0
 """)
 
+# Another version may build the last path otherwise
+data remove storage {ns}:work shared
+
 	write_tick_file(f"""
 # Cinematic playback (the score gates keep the selectors out of the tick when nothing is playing)
 scoreboard players set #queued {ns}.data 0

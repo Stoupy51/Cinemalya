@@ -112,6 +112,7 @@ function {ns}:v{version}/playback/advance
 # Hold still while the opening delay runs down
 execute if entity @s[tag={ns}.waiting] run function {ns}:v{version}/travel/deferred/turn
 execute if score @s {ns}.delay matches 1.. run return run scoreboard players remove @s {ns}.delay 1
+execute if entity @s[tag={ns}.landing] run return run function {ns}:v{version}/playback/finish
 
 # Only move once per `smoothing` ticks
 scoreboard players add @s {ns}.frame 1
@@ -142,7 +143,21 @@ execute if entity @s[tag={ns}.precise] store success storage {ns}:work frame.OnG
 data modify entity @s {{}} merge from storage {ns}:work frame
 execute if entity @s[tag={ns}.particle] run function {ns}:v{version}/playback/particle
 function {ns}:v{version}/playback/count_pop with storage {ns}:work sel
-$execute unless data storage {ns}:work paths.i$(i).points[0] run function {ns}:v{version}/playback/finish
+$execute unless data storage {ns}:work paths.i$(i).points[0] run function {ns}:v{version}/playback/last_frame
+""")
+
+	write_versioned_function("playback/last_frame", f"""
+#> last_frame
+#
+# @executed			as & at the cinematic entity
+#
+# @description		Give the client the time to glide to the last frame before the camera goes.
+#
+
+execute if score @s {ns}.smoothing matches ..1 run return run function {ns}:v{version}/playback/finish
+tag @s add {ns}.landing
+scoreboard players operation @s {ns}.delay = @s {ns}.smoothing
+scoreboard players remove @s {ns}.delay 2
 """)
 
 	write_versioned_function("playback/count_pop", f"""
@@ -172,9 +187,12 @@ $execute if score #left {ns}.data matches 0 run function {ns}:v{version}/playbac
 # @input macro		i : int - the cinematic id
 #
 # @description		Restore the glide, hold the camera for the ticks the jump asked for, then arm the next jump if any.
+#					The client is there at once, so the next frame leaves without waiting for the ticks of a glide.
 #
 
 execute store result entity @s teleport_duration int 1 run scoreboard players get @s {ns}.smoothing
+scoreboard players operation @s {ns}.frame = @s {ns}.smoothing
+scoreboard players remove @s {ns}.frame 1
 $execute store result score @s {ns}.delay run data get storage {ns}:work paths.i$(i).cuts[0].delay
 $data remove storage {ns}:work paths.i$(i).cuts[0]
 $execute store result score @s {ns}.cut run data get storage {ns}:work paths.i$(i).cuts[0].at

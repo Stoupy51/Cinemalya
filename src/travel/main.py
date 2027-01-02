@@ -19,11 +19,8 @@ from .control import write_control
 from .frames import write_frames
 from .pieces import write_pieces
 from .sampling import write_sampling
+from .shared import BUILD_SCORES, as_macro, load_scores, save_scores, write_shared
 from .waypoints import write_waypoints
-
-# Constants
-BUILD_SCORES: tuple[str, ...] = ("count", "segments", "pieces", "duration", "smoothing", "ease_path", "spare", "last_yaw")
-""" The scores of the launch that building the path reads. """
 
 
 def write_entry_points(ns: str, version: str) -> None:
@@ -183,8 +180,9 @@ execute unless score #mode {ns}.data matches 2 run function {ns}:v{version}/play
 scoreboard players set #pieces {ns}.data 1
 execute if data storage {ns}:work args.waypoints[{{tp:true}}] run function {ns}:v{version}/travel/pieces/count
 execute if score #pieces {ns}.data matches {MAX_PIECES + 1}.. run return run tellraw @s[type=player] {{text:"Cinemalya: a path takes at most {MAX_PIECES} pieces, which is {MAX_PIECES - 1} teleports",color:"red"}}
-function {ns}:v{version}/travel/waypoints/normalize
-function {ns}:v{version}/travel/budget
+function {ns}:v{version}/travel/shared/find
+execute if score #new {ns}.data matches 0 run function {ns}:v{version}/travel/shared/load
+execute if score #new {ns}.data matches 1 run function {ns}:v{version}/travel/prepare
 
 # A camera that holds long enough before flying builds its path meanwhile. The resistance of `protect` lasts as long as the path, so it needs it now
 execute store result score #deferred {ns}.data run data get storage {ns}:work args.delay
@@ -199,6 +197,12 @@ execute summon item_display run function {ns}:v{version}/travel/spawn
 execute unless score #mode {ns}.data matches 2 run tag @s remove {ns}.temp
 """)
 
+	write_versioned_function("travel/prepare", f"""
+function {ns}:v{version}/travel/waypoints/normalize
+function {ns}:v{version}/travel/budget
+function {ns}:v{version}/travel/shared/keep
+""")
+
 	write_versioned_function("travel/build", f"""
 #> build
 #
@@ -206,7 +210,15 @@ execute unless score #mode {ns}.data matches 2 run tag @s remove {ns}.temp
 # @input score		{", ".join(f"#{score}" for score in BUILD_SCORES)} {ns}.data
 # @output storage	{ns}:work frames
 #
+# @description		Build the path, unless an earlier launch of the same one did.
+#
 
+execute if score #path {ns}.data = #shared {ns}.data if data storage {ns}:work shared.frames run return run function {ns}:v{version}/travel/shared/load_frames
+function {ns}:v{version}/travel/build_frames
+execute if score #path {ns}.data = #shared {ns}.data run function {ns}:v{version}/travel/shared/keep_frames
+""")
+
+	write_versioned_function("travel/build_frames", f"""
 scoreboard players set #frame_offset {ns}.data 0
 scoreboard players set #first_at {ns}.data 1
 scoreboard players set #hold_total {ns}.data 0
@@ -279,8 +291,10 @@ execute if score #precise {ns}.data matches 1 run tag @s add {ns}.precise
 function {ns}:v{version}/travel/tags/main
 
 ## Timing state, and the client-side interpolation that hides the per-frame jumps
+# The first frame leaves at once, as the client takes `smoothing` ticks to glide to it
 scoreboard players operation @s {ns}.smoothing = #smoothing {ns}.data
-scoreboard players set @s {ns}.frame 0
+scoreboard players operation @s {ns}.frame = #smoothing {ns}.data
+scoreboard players remove @s {ns}.frame 1
 scoreboard players set @s {ns}.age 0
 execute if score #body_height {ns}.data matches 1.. run scoreboard players operation @s {ns}.body_height = #body_height {ns}.data
 execute store result score @s {ns}.delay run data get storage {ns}:work args.delay
@@ -404,10 +418,6 @@ tag @p[tag={ns}.temp] remove {ns}.carry_creative
 
 def write_deferred(ns: str, version: str) -> None:
 	""" Building the path of a camera while it holds still, one camera per tick, so launching a whole server at once costs no long tick. """
-	saved: str = "\n".join(
-		f"$execute store result storage {ns}:work paths.i$(i).deferred.{score} int 1 run scoreboard players get #{score} {ns}.data"
-		for score in BUILD_SCORES
-	)
 	write_versioned_function("travel/deferred/store", f"""
 #> store
 #
@@ -422,7 +432,7 @@ tag @s add {ns}.waiting
 scoreboard players add #queued {ns}.data 1
 $data modify storage {ns}:work paths.i$(i) set value {{deferred:{{}}}}
 $data modify storage {ns}:work paths.i$(i).deferred.args set from storage {ns}:work args
-{saved}
+{as_macro(save_scores(ns, "paths.i$(i).deferred"))}
 """)
 
 	write_versioned_function("travel/deferred/turn", f"""
@@ -443,13 +453,9 @@ execute store result storage {ns}:work sel.i int 1 run scoreboard players get @s
 function {ns}:v{version}/travel/store_path with storage {ns}:work sel
 """)
 
-	loaded: str = "\n".join(
-		f"$execute store result score #{score} {ns}.data run data get storage {ns}:work paths.i$(i).deferred.{score}"
-		for score in BUILD_SCORES
-	)
 	write_versioned_function("travel/deferred/load", f"""
 $data modify storage {ns}:work args set from storage {ns}:work paths.i$(i).deferred.args
-{loaded}
+{as_macro(load_scores(ns, "paths.i$(i).deferred"))}
 """)
 
 
@@ -503,6 +509,7 @@ def main() -> None:
 	write_frames(ns, version)
 	write_pieces(ns, version)
 	write_start(ns, version)
+	write_shared(ns, version)
 	write_deferred(ns, version)
 	write_extra_tags(ns, version)
 
